@@ -1,6 +1,6 @@
 requests==2.32.5
 PyGithub==2.8.1
-GitPython==3.1.46
+GitPython==3.2.1
 schedule==1.2.2
 google-adk==1.28.0
 mypy==1.19.1
