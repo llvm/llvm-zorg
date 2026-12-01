@@ -417,9 +417,6 @@ def getReporters():
                     recipients = ["luweining@loongson.cn", "chenli@loongson.cn"],
                     builders = ["clang-loongarch64-linux"]),
                 utils.LLVMDefaultBuildStatusGenerator(
-                    recipients = ["kadircet@google.com", "sammccall@google.com"],
-                    builders = ["clangd-ubuntu-tsan"]),
-                utils.LLVMDefaultBuildStatusGenerator(
                     recipients = ["lexinadia@google.com", "aidengrossman@google.com"],
                     builders = ["clang-debian-cpp20"]),
                 utils.LLVMDefaultBuildStatusGenerator(
