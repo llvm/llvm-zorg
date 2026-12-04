@@ -471,7 +471,39 @@ def getReporters():
                     message_formatter=MessageFormatterMissingWorker(),
                 )
             ]
-        )
+        ),
+        reporters.MailNotifier(
+            fromaddr=status_email_fromaddr,
+            sendToInterestedUsers=False,
+            extraRecipients=["mlcompileropt-buildbot@google.com"],
+            generators=[
+                reporters.WorkerMissingGenerator(
+                    workers=[
+                        "ml-opt-dev-x86-64-b1",
+                        "ml-opt-rel-x86-64-b1",
+                        "ml-opt-devrel-x86-64-b1",
+                        "ml-opt-dev-x86-64-b2",
+                        "ml-opt-rel-x86-64-b2",
+                        "ml-opt-devrel-x86-64-b2",
+                    ],
+                    message_formatter=MessageFormatterMissingWorker(),
+                )
+            ],
+        ),
+        reporters.MailNotifier(
+            fromaddr=status_email_fromaddr,
+            sendToInterestedUsers=False,
+            extraRecipients=["profcheck-buildbot@google.com"],
+            generators=[
+                reporters.WorkerMissingGenerator(
+                    workers=[
+                        "profcheck-b1",
+                        "profcheck-b2",
+                    ],
+                    message_formatter=MessageFormatterMissingWorker(),
+                )
+            ],
+        ),
     ])
 
     return r
