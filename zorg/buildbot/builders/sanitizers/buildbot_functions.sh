@@ -348,7 +348,7 @@ function build_clang_at_release_tag {
 
   local host_clang_revision
   if (( ${clang_version%%.*} < 24 )); then
-    host_clang_revision=d283ad857cbfc1d890c1fdc0a829574a84aabe75
+    host_clang_revision=c334664d908de96e89241862417c2279da543721
   else
     host_clang_revision=llvmorg-${clang_version}
   fi
