@@ -622,6 +622,12 @@ def _getClangCMakeBuildFactory(
                                description='install lnt dependencies',
                                workdir='test/sandbox',
                                env=env))
+        f.addStep(ShellCommand(name='clean LNT build directory',
+                               command=['rm', '-rf', 'build'],
+                               haltOnFailure=True,
+                               description='removing generated LNT build files',
+                               workdir='test/lnt',
+                               env=env))
         f.addStep(ShellCommand(name='install LNT in sandbox',
                                command=[python, '-m', 'pip', 'install', '-r',
                                         'requirements.client.txt'],
