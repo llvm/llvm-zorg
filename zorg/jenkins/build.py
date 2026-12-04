@@ -711,7 +711,6 @@ def lldb_cmake_standalone_builder(target):
                  '-DCMAKE_MAKE_PROGRAM={}'.format(NINJA),
                  '-DLLDB_TEST_USER_ARGS='+';'.join(dotest_args),
                  '-DLLDB_ENFORCE_STRICT_TEST_REQUIREMENTS=On',
-                 '-DLLDB_ENABLE_LZMA=Off',
                  '-DLLVM_ENABLE_ASSERTIONS:BOOL={}'.format(
                      "TRUE" if conf.assertions else "FALSE"),
                  '-DLLVM_ENABLE_MODULES=Off',
@@ -758,7 +757,6 @@ def lldb_cmake_xcode_builder(target):
                  '-DLLVM_ENABLE_ASSERTIONS:BOOL={}'.format("TRUE" if conf.assertions else "FALSE"),
                  '-DLLVM_ENABLE_MODULES=Off',
                  '-DLLDB_ENFORCE_STRICT_TEST_REQUIREMENTS=On',
-                 '-DLLDB_ENABLE_LZMA=Off',
                  '-DLLVM_DIR={}'.format(llvm_dir),
                  '-DClang_DIR={}'.format(clang_dir),
                  '-DLLVM_VERSION_PATCH=99']
