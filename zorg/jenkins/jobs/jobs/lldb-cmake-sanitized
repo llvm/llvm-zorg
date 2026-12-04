@@ -103,6 +103,9 @@ pipeline {
                     export PYTHON_HOME=$(python3 -c "import sys; print(sys.base_prefix)")
 
                     rm -rf lldb-build/bin/debugserver
+                    # The test inferiors are compiled with the non-sanitized stage1
+                    # clang (lldb-build/bin/clang) rather than the asanified stage2
+                    # clang; only lldb itself needs to be sanitized.
                     # Running too many asanified threads is too stressful for the kernel and we get >90% system time.
                     export MAX_PARALLEL_TESTS=$(sysctl hw.physicalcpu |awk '{print int($2/4)+1}')
 
@@ -111,6 +114,7 @@ pipeline {
                       --projects="clang;lld;lldb"  \
                       --runtimes="libcxx;libcxxabi;libunwind" \
                       --cmake-type=Release \
+                      --lldb-test-compiler="$WORKSPACE/lldb-build/bin/clang" \
                       --cmake-flag="-DLLDB_USE_SYSTEM_DEBUGSERVER=ON" \
                       --cmake-flag="-DPython3_EXECUTABLE=$(which python)"
                     '''
@@ -126,7 +130,7 @@ pipeline {
                     // Launch every built binary once so the macOS malware
                     // scan on first launch doesn't happen during the tests.
                     sh '''
-                    python3 llvm-zorg/zorg/jenkins/jobs/util/prescan_binaries.py lldb-build/tools/clang/stage2-bins/bin
+                    python3 llvm-zorg/zorg/jenkins/jobs/util/prescan_binaries.py lldb-build/bin lldb-build/tools/clang/stage2-bins/bin
                     '''
                 }
             }
