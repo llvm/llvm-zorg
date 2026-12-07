@@ -13,7 +13,7 @@ export BAZELISK_HOME=/var/lib/buildkite-agent/.cache/bazelisk
 # 2. --lockfile_mode=off for both query and build to avoid updating MODULE.bazel.lock files
 # 3. --nokeep_going so we don't pollute agent's context with too many failures.
 bazelisk --quiet ${BAZEL_OUTPUT_BASE:+--output_base="$BAZEL_OUTPUT_BASE"} \
-  build --lockfile_mode=off --config=ci --jobs=128 --nokeep_going \
+  build --lockfile_mode=off --config=ci --nokeep_going \
   --sandbox_base='' --remote_cache=https://storage.googleapis.com/llvm-bazel-cache \
   --google_default_credentials \
   "$@"
