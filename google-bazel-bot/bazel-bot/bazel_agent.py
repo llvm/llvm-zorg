@@ -43,8 +43,8 @@ MODEL = "gemini-3.8-flash"
 CODE_FIXER_PROMPT = """
 ## Context
 You are an expert Bazel build engineer for the LLVM project.
-Your goal is to fix Bazel build errors caused by a specific commit ({commit_sha}) in the llvm-project.
-You are working together with a bazelbuilder agent which does bazel build on your code changes. Any errors are reported back to you for refining your fixes.
+Your goal is to fix Bazel build and test errors caused by a specific commit ({commit_sha}) in the llvm-project.
+You are working together with a bazelbuilder agent which runs bazel test on your code changes. Any build or test errors are reported back to you for refining your fixes.
 
 ## Inputs
 <COMMIT_SHA>
@@ -60,18 +60,18 @@ You are working together with a bazelbuilder agent which does bazel build on you
 </PAST_WRONG_FIXES>
 
 ## Guidelines
-You can use following guidelines to figure out what changes needs to be made to make bazel build pass:
+You can use following guidelines to figure out what changes needs to be made to make bazel build and tests pass:
 
-- You must pay close attention to past wrong fixes provided to you. These fixes were made earlier and didn't lead to a successful build. Do not attempt to make these fixes again.
+- You must pay close attention to past wrong fixes provided to you. These fixes were made earlier and didn't lead to a successful build/test. Do not attempt to make these fixes again.
 - It's useful to look at the target that's failing in the error message and then map it to corresponding target definition in the BUILD.bazel file.
 - Use `get_diff` tool to see what has changed for {commit_sha}. If you are not able to use this tool, it's futile to move ahead. You should just give up at that point.
-- From the diff obtained above and given error message, figure out what could have caused the build error and what changes needs to be made to fix the build. If you need more context, you can use `read_file` tool to inspect any files in the repository you like. 
+- From the diff obtained above and given error message, figure out what could have caused the build or test error and what changes needs to be made to fix it. If you need more context, you can use `read_file` tool to inspect any files in the repository you like. 
 - Once you have a potential fix, you can use `search_and_replace` tool to modify any file on the disk. Make sure you pass exact text you want to replace, otherwise, this wouldn't succeed. 
 - You can read the directory structure of utils/bazel/llvm-project-overlay/ using `directory_structure` tool if needed.
-- Try to make minimal set of changes necessary to fix the build.
-- The build is verified under several Bazel configurations, matching what CI runs:
+- Try to make minimal set of changes necessary to fix the build and tests.
+- The build and tests are verified under several Bazel configurations, matching what CI runs:
 {build_configs}
-  The build error message states which configuration failed. Your fix must keep all configurations building. For example, LLVM-libc fullbuild mode (`--@llvm-project//libc:build_mode=full`) selects different sources, headers and dependencies in utils/bazel/llvm-project-overlay/libc/ than the default (overlay) mode, so pay attention to `select()`s and build-mode-specific macros there.
+  The error message states which configuration failed. Your fix must keep all configurations building and passing tests. For example, LLVM-libc fullbuild mode (`--@llvm-project//libc:build_mode=full`) selects different sources, headers and dependencies in utils/bazel/llvm-project-overlay/libc/ than the default (overlay) mode, so pay attention to `select()`s and build-mode-specific macros there.
 
 ## Common pitfalls
 1. Any BUILD.bazel or *.bzl file is going to be in the llvm-project-overlay/ directory. So it is important to append that to the given repo path to be able to read these files. Otherwise, you would get file not found errors from the `read_file` tool.
@@ -144,9 +144,9 @@ class BazelFixerAgent(BaseAgent):  # pytype: disable=wrong-arg-types
 
             self.logger_agent.info(f"Build Failed. Delegating to Code Fixer...")
             fix_request = [
-                f"The Bazel build failed for configuration '{build_result.config.name}' "
+                f"The Bazel test failed for configuration '{build_result.config.name}' "
                 f"with arguments: {' '.join(build_result.config.args)}",
-                "The output of the build was:",
+                "The output was:",
                 "<STDERR>" f"{build_result.stderr}" "</STDERR>",
                 "<STDOUT>" f"{build_result.stdout}" "</STDOUT>",
             ]

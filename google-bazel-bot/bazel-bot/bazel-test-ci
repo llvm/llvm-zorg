@@ -7,12 +7,14 @@ set -ueo pipefail
 # remote cache.
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/bin
 export BAZELISK_HOME=/var/lib/buildkite-agent/.cache/bazelisk
-mkdir -p "$HOME/bazel_execution_log"
 
-# Quiet mode is important so it doesn't populate LLM logs with unnecessary info
+# Differences from test script running on buildkite (https://buildkite.com/llvm-project/upstream-bazel/settings/steps):
+# 1. Quiet mode is important so it doesn't populate LLM logs with unnecessary info
+# 2. --lockfile_mode=off to avoid updating MODULE.bazel.lock files
+# 3. --nokeep_going so we don't pollute agent's context with too many failures.
 bazelisk --quiet ${BAZEL_OUTPUT_BASE:+--output_base="$BAZEL_OUTPUT_BASE"} \
   test --lockfile_mode=off --config=ci --nokeep_going \
-  --remote_cache=https://storage.googleapis.com/llvm-bazel-cache \
+  --sandbox_base='' --remote_cache=https://storage.googleapis.com/llvm-bazel-cache \
   --google_default_credentials \
   --remote_download_outputs=minimal \
   "$@"
