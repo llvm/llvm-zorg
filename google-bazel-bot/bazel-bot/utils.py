@@ -74,8 +74,8 @@ BAZEL_BUILD_CONFIGS: Tuple[BazelBuildConfig, ...] = (
     BazelBuildConfig(
         name="default",
         args=(
-            "@llvm-project//...",
             "//...",
+            "@llvm-project//...",
         ),
     ),
     BazelBuildConfig(

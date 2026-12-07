@@ -14,7 +14,8 @@ export BAZELISK_HOME=/var/lib/buildkite-agent/.cache/bazelisk
 # 3. --nokeep_going so we don't pollute agent's context with too many failures.
 bazelisk --quiet ${BAZEL_OUTPUT_BASE:+--output_base="$BAZEL_OUTPUT_BASE"} \
   test --lockfile_mode=off --config=ci --nokeep_going \
-  --sandbox_base='' --remote_cache=https://storage.googleapis.com/llvm-bazel-cache \
+  --sandbox_base='' \
+  --remote_cache=https://storage.googleapis.com/llvm-bazel-cache \
   --google_default_credentials \
   --remote_download_outputs=minimal \
   "$@"
