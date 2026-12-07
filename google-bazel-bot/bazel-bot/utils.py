@@ -65,7 +65,7 @@ class BazelBuildConfig:
     # Name of the configuration.
     name: str
 
-    # Arguments (flags and targets) passed to the bazel-build scripts.
+    # Arguments (flags and targets) passed to the bazel-test scripts.
     args: Tuple[str, ...]
 
 
@@ -173,21 +173,21 @@ class CommandProcessor:
         self,
         config: BazelBuildConfig,
     ) -> BazelBuildResult:
-        """Runs the bazel build for a single configuration."""
+        """Runs bazel test for a single configuration."""
         try:
-            bazel_build_file = (
-                "bazel-build-ci" if self.bazel_build_in_kubernetes() else "bazel-build"
+            bazel_test_file = (
+                "bazel-test-ci" if self.bazel_build_in_kubernetes() else "bazel-test"
             )
             base_path = os.path.dirname(os.path.abspath(__file__))
-            bazel_build_path = os.path.join(base_path, bazel_build_file)
+            bazel_test_path = os.path.join(base_path, bazel_test_file)
 
             env = os.environ.copy()
             env["BAZEL_OUTPUT_BASE"] = f"/tmp/bazel_build_{config.name}"
 
-            logger.info(f"Running bazel build ({config.name})...")
+            logger.info(f"Running bazel test ({config.name})...")
             start_time = time.time()
             result = subprocess.run(
-                [bazel_build_path, *config.args],
+                [bazel_test_path, *config.args],
                 cwd=os.path.join(self.repo_path, self.BazelPath),
                 env=env,
                 capture_output=True,
@@ -196,7 +196,7 @@ class CommandProcessor:
             )
             end_time = time.time()
             time_taken = end_time - start_time
-            logger.info(f"Bazel build ({config.name}) took {time_taken} seconds.")
+            logger.info(f"Bazel test ({config.name}) took {time_taken} seconds.")
             if result.returncode == 0:
                 return BazelBuildSuccess()
             return BazelBuildFailure(
