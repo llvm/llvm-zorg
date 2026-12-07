@@ -22,4 +22,7 @@ buildbot-worker create-worker "$BOT_DIR" \
 
 buildbot-worker start "$BOT_DIR"
 
-sleep 31536000000
+# To keep the container running and produce log outputs: dump the worker
+# log to stdout
+echo "Following worker log..."
+tail -f "${BOT_DIR}"/twistd.log
