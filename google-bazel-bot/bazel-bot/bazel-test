@@ -13,4 +13,5 @@ bazelisk --quiet ${BAZEL_OUTPUT_BASE:+--output_base="$BAZEL_OUTPUT_BASE"} \
   --test_tag_filters=-nobuildkite \
   --remote_cache=https://storage.googleapis.com/llvm-bazel-cache \
   --google_default_credentials \
+  --remote_download_outputs=minimal \
   "$@"

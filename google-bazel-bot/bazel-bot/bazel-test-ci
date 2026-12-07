@@ -14,4 +14,5 @@ bazelisk --quiet ${BAZEL_OUTPUT_BASE:+--output_base="$BAZEL_OUTPUT_BASE"} \
   test --lockfile_mode=off --config=ci --nokeep_going \
   --remote_cache=https://storage.googleapis.com/llvm-bazel-cache \
   --google_default_credentials \
+  --remote_download_outputs=minimal \
   "$@"
