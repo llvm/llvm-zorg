@@ -756,6 +756,8 @@ def lldb_cmake_xcode_builder(target):
                  '-L', conf.lldbsrcdir(),
                  '-DLLVM_ENABLE_ASSERTIONS:BOOL={}'.format("TRUE" if conf.assertions else "FALSE"),
                  '-DLLVM_ENABLE_MODULES=Off',
+                 # Apple-lldb-Xcode.cmake sets 10.13, which Xcode 27 rejects.
+                 '-DCMAKE_OSX_DEPLOYMENT_TARGET=14.0',
                  '-DLLDB_ENFORCE_STRICT_TEST_REQUIREMENTS=On',
                  '-DLLVM_DIR={}'.format(llvm_dir),
                  '-DClang_DIR={}'.format(clang_dir),
