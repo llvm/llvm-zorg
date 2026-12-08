@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
       - name: buildbot
-        image: ghcr.io/llvm/mlgo-rel:e295fdd1c0cd
+        image: ghcr.io/llvm/mlgo-rel:3cc517c71054
         nodeSelector:
           pool: linux-32-core-pool
         env:
