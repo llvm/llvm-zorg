@@ -183,12 +183,12 @@ class LLVMInformativeMailGenerator(BuildStatusGenerator):
 
 
 class LLVMDefaultBuildStatusGenerator(BuildStatusGenerator):
-    def __init__(self, mode=("failing",), recipients=None, **kwargs):
+    def __init__(self, mode=("failing",), recipients=None, subject=None, **kwargs):
+        if subject is None:
+            subject = "Build Failure: {{ buildername }}"
         super().__init__(
             mode=mode,
-            message_formatter=MessageFormatter(
-                subject="Build Failure: {{ buildername }}"
-            ),
+            message_formatter=MessageFormatter(subject=subject),
             **kwargs,
         )
         self.recipients = recipients
