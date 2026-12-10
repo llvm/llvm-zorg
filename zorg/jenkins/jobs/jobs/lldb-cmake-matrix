@@ -6,7 +6,7 @@ pipeline {
     }
 
     parameters {
-        string(name: 'LABEL', defaultValue: params.LABEL ?: 'macos-arm64', description: 'Node label to run on')
+        string(name: 'LABEL', defaultValue: params.LABEL ?: 'macos-arm64-xcode-27 && ami-00403174d37dbd0d6', description: 'Node label to run on')
 
         string(name: 'GIT_SHA', defaultValue: params.GIT_REVISION ?: '*/main', description: 'Git commit to build.')
 
@@ -342,21 +342,21 @@ pipeline {
                 }
             }
         }
-        stage('Build Clang 21.1.8') {
+        stage('Build Clang 23.1.7') {
             steps {
                 timeout(30) {
                     // Plain clone, not checkout/GitSCM. See 'Build Clang 19.1.7'.
                     sh '''
-                    rm -rf clang_2118
-                    git clone --depth 1 --branch llvmorg-21.1.8 \
-                      https://github.com/llvm/llvm-project.git clang_2118
+                    rm -rf clang_2317
+                    git clone --depth 1 --branch llvmorg-23.1.7 \
+                      https://github.com/llvm/llvm-project.git clang_2317
                     '''
                 }
                 timeout(90) {
                     sh '''
                     export PATH=$PATH:/usr/bin:/usr/local/bin
-                    export SRC_DIR='clang_2118'
-                    export BUILD_DIR='clang_2118_build'
+                    export SRC_DIR='clang_2317'
+                    export BUILD_DIR='clang_2317_build'
 
                     source ./venv/bin/activate
 
@@ -371,13 +371,13 @@ pipeline {
                 }
             }
         }
-        stage('Test Clang 21.1.8') {
+        stage('Test Clang 23.1.7') {
             steps {
                 timeout(60) {
                     sh '''
                     source ./venv/bin/activate
 
-                    build_dir=$WORKSPACE/clang_2118_build
+                    build_dir=$WORKSPACE/clang_2317_build
 
                     rm -rf $WORKSPACE/lldb-build/lldb-test-build.noindex
 
