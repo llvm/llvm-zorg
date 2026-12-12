@@ -42,8 +42,7 @@ RUN apt-get update \
 ARG BUILDBOT_REPO_URL="https://github.com/gkistanova/buildbot.git"
 ARG BUILDBOT_REPO_BRANCH="llvm/4.x"
 
-RUN \
-    git clone -b ${BUILDBOT_REPO_BRANCH} ${BUILDBOT_REPO_URL} /usr/src/buildbot
+ADD --keep-git-dir=true ${BUILDBOT_REPO_URL}#${BUILDBOT_REPO_BRANCH} /usr/src/buildbot
 
 RUN useradd -m -d $BUILDBOT_HOME -s /bin/bash buildbot \
     && virtualenv --python=python3 $BUILDBOT_HOME/venv \
