@@ -15,9 +15,8 @@ set -euo pipefail
 : "${BUILDBOT_STAGED_ZORG:=$BUILDBOT_HOME/llvm-zorg-autoupdate}"
 : "${BUILDBOT_CONFIG_DIR:=$BUILDBOT_ZORG/buildbot/osuosl/master}"
 
-#TODO:VV: replace with production values
-: "${BUILDBOT_ZORG_URL:=https://github.com/vvereschaka/llvm-zorg.git}"
-: "${BUILDBOT_ZORG_BRANCH:=llvm-buildbot/docker}"
+: "${BUILDBOT_ZORG_URL:=https://github.com/llvm/llvm-zorg.git}"
+: "${BUILDBOT_ZORG_BRANCH:=main}"
 
 echo "Buildbot working dir: $BUILDBOT_HOME"
 echo "Buildbot LLVM Zorg dir: $BUILDBOT_ZORG"
@@ -76,30 +75,34 @@ cmd_start() {
         sleep 1
     done
 
-    # we use exec so that twistd use the pid 1 of the container, and so that signals are properly forwarded
-    exec twistd -ny "$BUILDBOT_HOME/buildbot.tac"
+    if [ -f /.dockerenv ]; then
+        echo "Running inside a Docker container."
+        # we use exec so that twistd use the pid 1 of the container, and so that signals are properly forwarded
+        exec twistd -ny "$BUILDBOT_HOME/buildbot.tac"
+    else
+        buildbot start "$BUILDBOT_BASEDIR"
+    fi
 }
 
 cmd_stop() {
-    if [ -f "$BUILDBOT_HOME/twistd.pid" ]
-    then
-        kill -1 $(cat $BUILDBOT_HOME/twistd.pid)
+    if [ -f /.dockerenv ]; then
+        kill -1 1
+    else
+        #kill -1 $(cat $BUILDBOT_HOME/twistd.pid)
+        buildbot stop "$BUILDBOT_BASEDIR"
         rm -f "$BUILDBOT_HOME/twistd.pid"
     fi
+
 }
 
 cmd_restart() {    
     check_init_zorg "$@"
 
-    cmd_stop
-    
-    exec twistd -ny "$BUILDBOT_HOME/buildbot.tac"
-}
-
-cmd_checkconfig() {
-    check_init_zorg "$@"
-
-    buildbot checkconfig "$BUILDBOT_BASEDIR"
+    if [ -f /.dockerenv ]; then
+        kill -1 1
+    else
+        buildbot restart "$BUILDBOT_BASEDIR"
+    fi
 }
 
 cmd_updateconfig() {
@@ -109,7 +112,7 @@ cmd_updateconfig() {
 }
 
 cmd_startworker() {
-    BUILDBOT_BASEDIR="$BUILDBOT_HOME"
+    : "${BUILDBOT_BASEDIR:=$BUILDBOT_HOME}"
     export BUILDBOT_BASEDIR
     echo "BUILDBOT_BASEDIR: $BUILDBOT_BASEDIR"
     
@@ -130,24 +133,44 @@ cmd_startworker() {
     exec $BUILDBOT_HOME/venv/bin/twistd --pidfile= -ny buildbot.tac
 }
 
-usage() {
-    echo "Usage: $0 {start|restart|stop|checkconfig|updateconfig|start-worker} [options]"
-    echo "Commands:"
-    echo "  start           Start LLVM Buildbot"
-    echo "  stop            Stop LLVM Buildbot"
-    echo "  checkconfig     Check existing LLVM Zorg configuration"
-    echo "  updateconfig    Check out configuration updates and reload them."
-    echo "  start-worker    Start LLVM Buildbot worker within the docker container."
-    
-    echo ""
-    echo "BUILDBOT_HOME:        $BUILDBOT_HOME"
-    echo "BUILDBOT_ZORG:        $BUILDBOT_ZORG"
-    echo "BUILDBOT_ZORG_URL:    $BUILDBOT_ZORG_URL"
-    echo "BUILDBOT_ZORG_BRANCH: $BUILDBOT_ZORG_BRANCH"
-    echo "BUILDBOT_CONFIG_DIR:  $BUILDBOT_CONFIG_DIR"
-    echo "BUILDBOT_BASEDIR:     $BUILDBOT_BASEDIR"
-    echo "BUILDBOT_STAGED_ZORG:     $BUILDBOT_STAGED_ZORG"
+cmd_no_basedir() {
+    # No need to init Zorg repo for commands that do not require a basedir.
+    echo "Running buildbot: buildbot $@"
+    buildbot "$@"
+}
 
+cmd_with_basedir() {
+    check_init_zorg "$@"
+
+    echo "Running buildbot: buildbot $@ $BUILDBOT_BASEDIR"
+    buildbot "$@" "$BUILDBOT_BASEDIR"
+}
+
+usage() {
+cat << EOF
+Usage: $0 {start|restart|stop|checkconfig|updateconfig|*} [options]
+Commands:
+  start           Start LLVM Buildbot
+  stop            Stop LLVM Buildbot
+  updateconfig    Check out configuration updates and reload them (requires 'zorg_autoupdater').
+
+Any other commands will be forwarded to the underlying buildbot command
+with passing a proper basedir if required.
+
+Example:
+  $0 reconfig
+
+Environment variables:
+  BUILDBOT_HOME:          $BUILDBOT_HOME
+  BUILDBOT_ZORG:          $BUILDBOT_ZORG
+  BUILDBOT_ZORG_URL:      $BUILDBOT_ZORG_URL
+  BUILDBOT_ZORG_BRANCH:   $BUILDBOT_ZORG_BRANCH
+  BUILDBOT_CONFIG_DIR:    $BUILDBOT_CONFIG_DIR (BUILDBOT_BASEDIR)
+  BUILDBOT_STAGED_ZORG:   $BUILDBOT_STAGED_ZORG
+
+Buildbot commands:
+EOF
+    buildbot --help
     exit 1
 }
 
@@ -160,6 +183,22 @@ fi
 COMMAND="$1"
 shift # Remove the command name from the argument list ($@)
 
+# buildbot checkconfig [configFile]
+# buildbot cleanupdb [options] [<basedir>]
+# buildbot copydb <destination_url> [<basedir>]
+# buildbot create-master [options] [<basedir>]
+# buildbot dataspec [options]
+# buildbot <command> [command options] dev-proxy [options]
+# buildbot reconfig [options] [<basedir>]
+# buildbot restart [options] [<basedir>]
+# buildbot sendchange [options] filenames
+# buildbot start [<basedir>]
+# buildbot stop [<basedir>]
+# buildbot try [options]
+# buildbot tryserver [options]
+# buildbot upgrade-master [options] [<basedir>]
+# buildbot user [options]
+
 # Route to the internal command safely
 case "$COMMAND" in
     start)
@@ -171,17 +210,21 @@ case "$COMMAND" in
     stop)
         cmd_stop "$@"
         ;;
-    checkconfig)
-        cmd_checkconfig "$@"
-        ;;
     updateconfig)
         cmd_updateconfig "$@"
         ;;
     start-worker)
         cmd_startworker "$@"
         ;;
-    *)
-        echo "Error: Unknown command '$COMMAND'" >&2
+    # No basedir required commands
+    dataspec|sendchange|try|tryserver|user)
+        cmd_no_basedir "$COMMAND" "$@"
+        ;;
+    help)
         usage
+        ;;
+    # Commands that require a basedir
+    *)
+        cmd_with_basedir "$COMMAND" "$@"
         ;;
 esac
