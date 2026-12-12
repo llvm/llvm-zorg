@@ -201,7 +201,32 @@ class LLVMDefaultBuildStatusGenerator(BuildStatusGenerator):
         return report
 
 
-class LLVMDefaultMailNotifier(MailNotifier):
+class LLVMMailNotifier(MailNotifier):
+    def __init__(self, config = None, **kwargs):
+        # relayhost=localhost
+        # port=25
+        # usetls=False
+        # user=
+        # password=
+        # fromaddr=llvm.buildmaster@lab.llvm.org
+        # Note: alias for `dumpMailsToLog` parameter. 
+        # logmail=False
+
+        if config is not None:
+            for cp, ar in [("relayhost", "relayhost"), ("port", "smtpPort"),
+                           ("usetls", "useTls"), ("user", "smtpUser"), ("password", "smtpPassword"),
+                           ("fromaddr", "fromaddr"), ("logmail", "dumpMailsToLog")]:
+                if cp in config and ar not in kwargs:
+                    if cp in ["port"]:
+                        kwargs[ar] = int(config[cp])
+                    elif cp in ["usetls", "logmail"]:
+                        kwargs[ar] = config[cp].lower() in ["true", "1", "yes"]
+                    else:
+                        kwargs[ar] = config[cp]
+
+        super().__init__(**kwargs)
+
+class LLVMDefaultMailNotifier(LLVMMailNotifier):
     @defer.inlineCallbacks
     def getResponsibleUsersForBuild(self, master, buildid):
         # Do not request changes and properties by buildid
