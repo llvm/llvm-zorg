@@ -4170,3 +4170,19 @@ if config.options.getboolean('Master Options', 'allow_develop_workers', fallback
         why = failure.Failure()
         logging.err(why, "The 'develop_builders' module is not installed.")
         raise
+
+# Allow some of common build properties to be mapped to environment variables.
+if config.options.getboolean('Master Options', 'allow_env_build_props', fallback = False):    
+    for rb in all:
+        rbenv = rb.get('env') or {}
+        rbenv.update({
+            "WORKERNAME": util.Interpolate("%(prop:workername:-)s"),
+            "BUILDERNAME": util.Interpolate("%(prop:buildername:-)s"),
+            "BUILDNUMBER": util.Interpolate("%(prop:buildnumber:-)s"),
+            "BUILDDIR": util.Interpolate("%(prop:builddir:-)s"),
+            "PROJECT": util.Interpolate("%(prop:project:-)s"),
+            "BRANCH": util.Interpolate("%(prop:branch:-)s"),
+            "REPOSITORY": util.Interpolate("%(prop:repository:-)s"),
+            "REVISION": util.Interpolate("%(prop:revision:-)s"),
+        })
+        rb['env'] = rbenv
