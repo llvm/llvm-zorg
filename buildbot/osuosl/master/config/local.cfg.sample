@@ -44,6 +44,20 @@ master_protocol=http
 # (change to 'yes' for development)
 # allow_develop_workers=no
 
+# Allow some of common build properties to be mapped to environment variables.
+# (change to 'yes' for development)
+# These properties will be mapped to the env vars:
+#   workername -> WORKERNAME
+#   buildername -> BUILDERNAME
+#   buildnumber -> BUILDNUMBER
+#   builddir -> BUILDDIR
+#   project -> PROJECT
+#   branch -> BRANCH
+#   repository -> REPOSITORY
+#   revision -> REVISION
+# 
+# allow_env_build_props=no
+
 [Develop Workers]
 # A list of development workers
 # <worker name> = <pwd>
