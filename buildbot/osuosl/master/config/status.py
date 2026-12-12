@@ -23,7 +23,7 @@ reload(utils)
 # Should be a single e-mail address
 status_email_fromaddr = str(config.options.get('smtp', 'fromaddr',
                             fallback='llvm.buildmaster@lab.llvm.org'))
-if not config.options.has_option('smtp', 'fromaddr'):
+if config.options.has_section('smtp') and not config.options.has_option('smtp', 'fromaddr'):
     config.options.set('smtp', 'fromaddr', status_email_fromaddr)
     log.msg(f"Setting default SMTP fromaddr to {status_email_fromaddr}")
     
