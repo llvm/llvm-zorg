@@ -1,10 +1,18 @@
 #!/usr/bin/env python3
 """Validate an updated LLVM Zorg checkout before applying it to Buildbot.
 
+    Supports the following section in the local.cfg file:
+    
+    [zorg-autoupdater]
+    enabled = true
+    repo_url = https://github.com/llvm/llvm-zorg.git
+    branch = main
+
     Add the following sections to your local.cfg file to support the slack notifications:
 
     [slack]
     webhook = https://hooks.slack.com/services/XXX/XXX/XXX
+    blamelist = @user1, user2
 
     Also the script will use a list of recipient emails specified in the local.cfg file within the [Admins] section for these notifications.
 
@@ -29,13 +37,19 @@ import urllib.request
 
 
 LOG = logging.getLogger("zorg-autoupdater")
+
 DEFAULT_REPO = "https://github.com/llvm/llvm-zorg.git"
 DEFAULT_BRANCH = "main"
 DEFAULT_CONFIG_FILE = Path("buildbot/osuosl/master/config/local.cfg")
+DEFAULT_CONFIG_WPWD_FILE = Path("buildbot/osuosl/master/config/worker-passwords.cfg")
 DEFAULT_CONFIG_PATH = Path("buildbot/osuosl/master")
 CONFIG_PATH_PREFIX = "buildbot/osuosl/master/config/"
 ZORG_PATH_PREFIX = "zorg/buildbot/"
+ZORG_COMMIT_URL_PREFIX = "https://github.com/llvm/llvm-zorg/commit"
 
+CONFIG_SECTION = "zorg-autoupdater"
+
+config = configparser.ConfigParser()
 
 class CommandError(RuntimeError):
     def __init__(self, command, result):
@@ -77,12 +91,14 @@ def configure_logging():
 
 
 def parse_args():
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("-w", "--working-root", default=os.environ.get("BUILDBOT_ZORG"))
     parser.add_argument("-s", "--staging-root", default=os.environ.get("BUILDBOT_STAGED_ZORG"))
     parser.add_argument("-c", "--config", help="INI config file (defaults to local.cfg in working-root)")
-    parser.add_argument("--zorg-repo-url", default=DEFAULT_REPO)
-    parser.add_argument("--zorg-branch-name", default=DEFAULT_BRANCH)
+    parser.add_argument("--dry-run", action="store_true", default=False, help="Perform a dry run without making changes")
+    parser.add_argument("--zorg-repo-url", default=None)
+    parser.add_argument("--zorg-branch-name", default=None)
     args = parser.parse_args()
     if not args.working_root:
         parser.error("--working-root or BUILDBOT_ZORG is required")
@@ -139,6 +155,18 @@ def link_working_config(staging, working_config):
         LOG.info("Creating symlink for local.cfg from {} to {}".format(link, working_config.resolve()))
         link.symlink_to(working_config)
 
+    link = staging / DEFAULT_CONFIG_WPWD_FILE
+    link.parent.mkdir(parents=True, exist_ok=True)
+    if link.is_symlink():
+        if link.resolve() != working_config.resolve():
+            LOG.info("Updating symlink for worker-passwords.cfg from {} to {}".format(link.resolve(), working_config.resolve()))
+            link.unlink()
+            link.symlink_to(working_config)
+    elif link.exists():
+        raise RuntimeError("staging worker-passwords.cfg exists but is not a symlink: {}".format(link))
+    else:
+        LOG.info("Creating symlink for worker-passwords.cfg from {} to {}".format(link, working_config.resolve()))
+        link.symlink_to(working_config)
 
 def changed_paths(changed):
     config = [path for path in changed if path.startswith(CONFIG_PATH_PREFIX)]
@@ -153,12 +181,11 @@ def commit_details(root, revision):
     LOG.info("Commit details: %s", details)
     return details
 
-def notification_settings(config_path):
-    config = configparser.ConfigParser()
-    config.read(config_path)
+def notification_settings():
     webhook = config.get("slack", "webhookurl", fallback="").strip()
-    blamelist = [value.strip() for _, value in config.items("Admins")] if config.has_section("Admins") else []
+    blamelist = [value.strip() for value in config.get("slack", "blamelist", fallback="").split(",")]
     instance_title = config.get("Buildbot", "title", fallback="").strip()
+
     return {
         "webhook": webhook,
         "blamelist": [email for email in blamelist if email],
@@ -174,16 +201,19 @@ def notify(to, status, details, failure_log=""):
     if not webhook:
         LOG.info("Slack webhook is not configured; notification skipped")
         return
-    lines = [f"{instance_title} - Buildbot Zorg/Configuration update {status}"]
+
+    mark = ":white_check_mark:" if status.startswith("SUCCEEDED") else ":x:"
+    lines = [f"{mark} _{instance_title}_ - Buildbot Zorg/Configuration update *{status}*"]
     if details:
         # Add commit details to the notification message
+        hash = details.get("hash", "<unspecified>")
         lines.extend([
-            "Commit: {}".format(details.get("hash", "<unspecified>")),
-            "Subject: {}".format(details.get("subject", "<unspecified>")),
-            "Author: {}".format(details.get("author", "<unspecified>"))
+            f"*Commit:* <{hash}|{ZORG_COMMIT_URL_PREFIX}/{hash}>",
+            "*Subject:* {}".format(details.get("subject", "<unspecified>")),
+            "*Author:* {}".format(details.get("author", "<unspecified>"))
         ])
     if blamelist:
-        lines.append("Blamelist: " + ", ".join(blamelist))
+        lines.append("*Blamelist:* " + ", ".join(blamelist))
     if failure_log:
         lines.extend(["Checkconfig failure log:", "```", failure_log[-12000:], "```"])
     request = urllib.request.Request(
@@ -208,8 +238,10 @@ def error_log(exc):
 
 
 def main():
-    configure_logging()
     args = parse_args()
+
+    configure_logging()
+
     working = Path(args.working_root).expanduser().resolve()
     if not working.is_dir():
         LOG.error("Working checkout does not exist: %s", working)
@@ -222,10 +254,32 @@ def main():
     if not working_config.is_absolute():
         working_config = working / working_config
     working_config = working_config.resolve()
-    if not working_config.is_file():
+    # Ensure the working configuration file exists if it was explicitly provided.
+    if args.config and not working_config.is_file():
         LOG.error("Configuration file does not exist: %s", working_config)
         return 2
 
+    # Read the working configuration file if it exists.
+    if working_config.is_file():
+        config.read(working_config)
+
+    if config.has_section(CONFIG_SECTION) and not config.getboolean(CONFIG_SECTION, "enabled", fallback=True):
+        # If the configuration section exists and is not enabled, exit early.
+        LOG.info("Zorg autoupdater is disabled in the configuration.")
+        return 0
+                
+    to = notification_settings()
+
+    # get these parameters from command-line arguments or configuration
+    zorg_repo_url = args.zorg_repo_url
+    if not args.zorg_repo_url:
+        zorg_repo_url = config.get(CONFIG_SECTION, "repo_url", fallback=DEFAULT_REPO)
+
+    zorg_branch_name = args.zorg_branch_name
+    if not args.zorg_branch_name:
+        zorg_branch_name = config.get(CONFIG_SECTION, "branch", fallback=DEFAULT_BRANCH)
+
+    # Determine the working root directory.
     LOG.info("Working root: %s", working)
     LOG.info("Using working configuration file: %s", working_config)
 
@@ -235,15 +289,13 @@ def main():
     working_baseline = git(working, "rev-parse", "HEAD").stdout.strip()
     LOG.info("Working baseline revision: %s", working_baseline)
 
-    to = notification_settings(working_config)
-
     details = None
 
     try:
-        staging_baseline = ensure_checkout(staging_arg, args.zorg_repo_url, args.zorg_branch_name)
+        staging_baseline = ensure_checkout(staging_arg, zorg_repo_url, zorg_branch_name)
 
         staging, revision, changed = update_staging(
-            staging_arg, args.zorg_branch_name, working_baseline)
+            staging_arg, zorg_branch_name, working_baseline)
         link_working_config(staging, working_config)
         if working_baseline == staging_baseline and not changed:
             LOG.info("No new commits to validate")
@@ -253,11 +305,12 @@ def main():
         # Get the details of the commit that triggered the changes.
         details = commit_details(staging, revision)
 
-        if not config_changes and not zorg_changes:
-            LOG.info("Changes are outside monitored paths; just sync the repository and exiting")
-            update_working(working, revision)
-            notify(to, "SUCCEEDED", details)
-            return 0
+        if not args.dry_run:
+            if not config_changes and not zorg_changes:
+                LOG.info("Changes are outside monitored paths; just sync the repository and exiting")
+                update_working(working, revision)
+                notify(to, "SUCCEEDED", details)
+                return 0
 
         try:
             check_config(staging, str(staging / DEFAULT_CONFIG_PATH), env=os.environ.copy().update({"BUILDBOT_TEST" : "1"}))
@@ -267,26 +320,27 @@ def main():
             return 1
 
         # Apply the exact revision that passed staging validation.
-        update_working(working, revision)
-        try:
-            check_config(working, str(working / DEFAULT_CONFIG_PATH))
-        except (CommandError, OSError) as exc:
-            LOG.error("Working checkconfig failed: %s", exc)
-            notify(to, "FAILED", details, error_log(exc))
-            return 1
+        if not args.dry_run:
+            update_working(working, revision)
+            try:
+                check_config(working, str(working / DEFAULT_CONFIG_PATH))
+            except (CommandError, OSError) as exc:
+                LOG.error("Working checkconfig failed: %s", exc)
+                notify(to, "FAILED", details, error_log(exc))
+                return 1
 
-        if config_changes and not zorg_changes:
-            LOG.info("Reconfiguring working Buildbot")
-            notify(to, "SUCCEEDED (reconfig)", details)
-            run(["buildbot", "reconfig", working], cwd=working)
-        elif zorg_changes:
-            notify(to, "SUCCEEDED (restart)", details)
-            if Path("/.dockerenv").exists():
-                LOG.info("Restarting container by terminating PID 1")
-                run(["kill", "1"])
-            else:
-                LOG.info("Restarting working Buildbot")
-                run(["buildbot", "restart", working], cwd=working)
+            if config_changes and not zorg_changes:
+                LOG.info("Reconfiguring working Buildbot")
+                notify(to, "SUCCEEDED (reconfig)", details)
+                run(["buildbot", "reconfig", working], cwd=working)
+            elif zorg_changes:
+                notify(to, "SUCCEEDED (restart)", details)
+                if Path("/.dockerenv").exists():
+                    LOG.info("Restarting container by terminating PID 1")
+                    run(["kill", "1"])
+                else:
+                    LOG.info("Restarting working Buildbot")
+                    run(["buildbot", "restart", working], cwd=working)
         return 0
     except (CommandError, OSError, RuntimeError) as exc:
         LOG.error("Update failed: %s", exc)

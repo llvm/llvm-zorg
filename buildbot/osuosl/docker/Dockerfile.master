@@ -75,11 +75,10 @@ ARG BUILDBOT_REPO_URL="https://github.com/gkistanova/buildbot.git"
 ARG BUILDBOT_REPO_BRANCH="llvm/4.x"
 
 ADD --keep-git-dir=true ${BUILDBOT_REPO_URL}#${BUILDBOT_REPO_BRANCH} /usr/src/buildbot
-#TODO:VV:FIXME: we need a proper version tag in the repository
+
 RUN cd /usr/src/buildbot && \
     git config user.email "buildbot@lab.llvm.com" && \
-    git config user.name "LLVM Buildbot" && \
-    git tag -a v4.4.0 -m "LLVM Buildbot 4.4.0"
+    git config user.name "LLVM Buildbot"
 
 # Use our local specific requirements for the docker container.
 COPY requirements-master-docker-extras.txt /usr/src/buildbot/requirements-master-docker-extras.txt
@@ -108,8 +107,6 @@ LABEL org.opencontainers.image.authors="LLVM/Buildbot Maintainers"
 ARG BUILDBOT_HOME
 ARG UID
 ARG GID
-
-VOLUME [ "${BUILDBOT_HOME}/llvm-zorg", "${BUILDBOT_HOME}/llvm-zorg-autoupdate" ]
 
 RUN groupadd -g ${GID} buildbot && \
     useradd -m -u ${UID} -g ${GID} buildbot
@@ -159,15 +156,22 @@ COPY local.cfg ${BUILDBOT_HOME}/local.cfg
 COPY worker-passwords.cfg ${BUILDBOT_HOME}/worker-passwords.cfg
 
 # Ensure the buildbot home directory is owned by the buildbot user.
-RUN chown -R buildbot:buildbot ${BUILDBOT_HOME} && \
-    git config --global --add safe.directory ${BUILDBOT_HOME}/llvm-zorg && \
-    git config --global --add safe.directory ${BUILDBOT_HOME}/llvm-zorg-autoupdate
+RUN chown -R buildbot:buildbot ${BUILDBOT_HOME}
+RUN mkdir -p ${BUILDBOT_HOME}/llvm-zorg ${BUILDBOT_HOME}/llvm-zorg-autoupdate \
+    && chown buildbot:buildbot ${BUILDBOT_HOME}/llvm-zorg ${BUILDBOT_HOME}/llvm-zorg-autoupdate
+
+VOLUME [ "${BUILDBOT_HOME}/llvm-zorg", "${BUILDBOT_HOME}/llvm-zorg-autoupdate" ]
 
 USER buildbot
+
+RUN \
+    git config --global --add safe.directory ${BUILDBOT_HOME}/llvm-zorg && \
+    git config --global --add safe.directory ${BUILDBOT_HOME}/llvm-zorg-autoupdate
 
 ENV BUILDBOT_HOME="${BUILDBOT_HOME}"
 ENV BUILDBOT_ZORG="${BUILDBOT_HOME}/llvm-zorg"
 ENV BUILDBOT_STAGED_ZORG="${BUILDBOT_HOME}/llvm-zorg-autoupdate"
+ENV PATH="${BUILDBOT_HOME}/venv/bin:$PATH"
 
 WORKDIR ${BUILDBOT_HOME}
 

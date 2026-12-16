@@ -55,6 +55,7 @@ RUN \
 
 COPY buildbot-worker.tac $BUILDBOT_HOME/buildbot.tac
 COPY --chmod=0755 dumb-util.sh ${BUILDBOT_HOME}/dumb-worker/bin/dumb-util.sh
+COPY --chmod=0755 dumb-proxy.py ${BUILDBOT_HOME}/dumb-worker/bin/dumb-proxy.py
 
 #NOTE:VV: do not override 'git' that is required for the buildbot's pollers.
 RUN \
@@ -78,7 +79,20 @@ RUN $BUILDBOT_HOME/venv/bin/pip3 install /usr/src/buildbot/worker \
 USER buildbot
 
 ENV BUILDBOT_HOME="${BUILDBOT_HOME}"
+ENV BUILDBOT_BASEDIR="${BUILDBOT_HOME}/worker"
+
 ENV DUMB_WORKER_DIR="${BUILDBOT_HOME}/dumb-worker"
+ENV PATH="${BUILDBOT_HOME}/venv/bin:${DUMB_WORKER_DIR}/bin:$PATH"
+
+ENV DUMB_TEMPLATES="${BUILDBOT_HOME}/templates"
+
+VOLUME [ ${DUMB_TEMPLATES}, ${BUILDBOT_BASEDIR} ]
+
+RUN mkdir -p ${DUMB_TEMPLATES}
+RUN chown -R buildbot ${DUMB_TEMPLATES}
+
+RUN mkdir -p ${BUILDBOT_BASEDIR}
+RUN chown -R buildbot ${BUILDBOT_BASEDIR}
 
 WORKDIR ${BUILDBOT_HOME}
 

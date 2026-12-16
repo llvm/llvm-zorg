@@ -8,21 +8,26 @@
 # Run:
 #   docker compose -f llvm-buildbot-custom-compose.yaml up -d
 #
+# running the "manual" profile
+#   docker compose -f llvm-buildbot-custom-compose.yaml --profile manual up -d worker
+#   docker compose -f llvm-buildbot-custom-compose.yaml --profile manual up -d mailpit
+#
 # .env
 #   LLVM_ZORG_ROOT=
-# db.env
+#
 #   POSTGRES_PASSWORD=change_me
 #   POSTGRES_USER=buildbot
 #   POSTGRES_DB=buildbot
 # in master.cfg, this variable is str.format()ed with the environment variables
 #   BUILDBOT_DB_URL=postgresql+psycopg2://{POSTGRES_USER}:{POSTGRES_PASSWORD}@db/{POSTGRES_DB}
+#
+#   WORKERNAME=
+#   WORKERPASS=
 
 services:
   llvm-buildbot:
     image: buildbot/llvm-buildbot:custom
     restart: unless-stopped
-    env_file:
-      - db.env
     links:
       - db
     depends_on:
@@ -32,12 +37,14 @@ services:
       - "9990:9990"
     expose:
       - 9990
+    environment:
+      BUILDBOT_DB_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db/${POSTGRES_DB}
     volumes:
       - llvm-zorg:/buildbot/llvm-zorg
       - llvm-zorg-autoupdate:/buildbot/llvm-zorg-autoupdate
       # Direct mapping of local configuration files into the container.
-      - ./local.develop.cfg:/buildbot/llvm-zorg/buildbot/osuosl/master/config/local.cfg:ro
-      - ./worker-passwords.develop.cfg:/buildbot/llvm-zorg/buildbot/osuosl/master/config/worker-passwords.develop.cfg:ro
+      - ./local.develop.cfg:/buildbot/local.cfg:ro
+      - ./worker-passwords.develop.cfg:/buildbot/worker-passwords.cfg:ro
     logging:
       driver: "local"
       options:
@@ -45,25 +52,31 @@ services:
         max-file: "3"
       
   db:
-    env_file:
-      - db.env
     image: "postgres:18"
     restart: unless-stopped
     expose:
       - 5432
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      POSTGRES_DB: "${POSTGRES_DB}"
 
   worker:
     image: "buildbot/llvm-buildbot:dumb-worker"
     restart: unless-stopped
+    # Must be started manually with the "manual" profile.
+    profiles:
+      - manual
     environment:
       BUILDMASTER: llvm-buildbot
       BUILDMASTER_PORT: 9990
-      WORKERNAME: as-develop-1
-      WORKERPASS: pass
+      WORKERNAME: ${WORKERNAME}
+      WORKERPASS: ${WORKERPASS}
       WORKER_ENVIRONMENT_BLACKLIST: DOCKER_BUILDBOT* BUILDBOT_ENV_* BUILDBOT_1* WORKER_ENVIRONMENT_BLACKLIST WORKERPASS
 
     volumes:
-      - dumb-worker-logs:/buildbot/dumb-worker/logs
+      - dumb-templates:/buildbot/templates
+      - worker:/buildbot/worker
       
     links:
       - llvm-buildbot
@@ -72,6 +85,25 @@ services:
       options:
         max-size: "10m"
         max-file: "2"
+
+  # Mailpit SMTP mock email service for email testing and monitoring
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: mailpit
+    restart: unless-stopped
+    # Must be started manually with the "manual" profile.
+    profiles:
+      - manual
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+      # Optional dedicated metrics port to use with MP_ENABLE_PROMETHEUS 
+      #- "9091:9091" 
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+      # or set to "0.0.0.0:9091" for a dedicated metrics port
+      MP_ENABLE_PROMETHEUS: true # serve on port 8025/metrics
 
 volumes:
   llvm-zorg:
@@ -85,11 +117,14 @@ volumes:
   llvm-zorg-autoupdate:
     labels:
       com.volume.description: "LLVM Zorg Autoupdater Volume"
-  dumb-worker-logs:
+  dumb-templates:
     labels:
-      com.volume.description: "Dumb Worker Logs Directory"
+      com.volume.description: "Dumb Templates Directory"
     driver: local
     driver_opts:
       type: none
-      device: ${LLVM_ZORG_ROOT:-../../../../}/buildbot/osuosl/docker/dumb-worker-logs
+      device: "${LLVM_ZORG_ROOT}/buildbot/osuosl/dumb-worker"
       o: bind
+  worker:
+    labels:
+      com.volume.description: "Worker Directory"
