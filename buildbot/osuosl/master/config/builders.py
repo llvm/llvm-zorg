@@ -3277,6 +3277,7 @@ all += [
                         "LLVM_RUNTIME_TARGETS"          : "default;nvptx64-nvidia-cuda",
                         "LLVM_LIT_ARGS"                 : "-v --timeout 100 --threads 16 --time-tests",
                         "LIBOMPTARGET_PLUGINS_TO_BUILD" : "cuda;host",
+                        "LIBOMPTARGET_ENABLE_DEBUG"     : "ON",
                         "LLVM_ENABLE_PER_TARGET_RUNTIME_DIR" : "ON",
                         "LIBOMPTEST_BUILD_UNITTESTS"    : "ON",
                         "CLANG_DEFAULT_LINKER"          : "lld",
