@@ -240,7 +240,6 @@ function build_and_test_android { # ARCH triple
     -DCOMPILER_RT_TEST_COMPILER_CFLAGS="$ANDROID_FLAGS -funwind-tables" \
     -DCOMPILER_RT_DEFAULT_TARGET_TRIPLE=${_triple}${_api} \
     -DCOMPILER_RT_OUTPUT_DIR="$ANDROID_LIBRARY_OUTPUT_DIR" \
-    -DLLVM_LIT_ARGS="-vv --show-unsupported --show-xfail" \
     $(readlink -f $LLVM/../compiler-rt)) ; then
     build_failure
     return 0
