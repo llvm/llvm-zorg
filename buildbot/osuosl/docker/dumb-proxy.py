@@ -24,6 +24,9 @@ def main(argv=None):
 	config = configparser.ConfigParser()
 	config.read(ini_path, encoding="utf-8")
 
+	print(f"+++ [dumb-proxy] Using config file: {ini_path}", flush=True)
+	print(f"+++ [dumb-proxy] Using section: {section}", flush=True)
+
 	if not config.has_section(section):
 		config.add_section(section)
 		config.set(section, "cmd", " ".join(args))
@@ -48,15 +51,17 @@ def main(argv=None):
 		exitcodes = [0]
 	delay = config.getfloat(section, "delay", fallback=0)
 
-	if dumpfile.exists():
+	print(f"+++ [dumb-proxy] Using dumpfile: {dumpfile}", flush=True)
+
+	if dumpfile.exists() and dumpfile.is_file():
 		time.sleep(max(0, delay))
 		with open(str(dumpfile), "r", encoding="utf-8") as dump:
 			sys.stdout.write(dump.read())
 	else:
-		sys.stderr.write(f"Dumpfile not found: {dumpfile}\n")
+		sys.stderr.write(f"+++ [dumb-proxy] Dumpfile not found: {dumpfile}\n")
 
 	exitcode = random.choice(exitcodes)
-	print(f"Requested exitcode: {exitcode}")
+	print(f"\n+++ [dumb-proxy] Requested exitcode: {exitcode}")
 	return exitcode
 
 
