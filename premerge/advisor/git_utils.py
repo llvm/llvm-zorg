@@ -59,9 +59,10 @@ def _get_and_add_commit_index(
         line_commit_sha = log_line.split(" ")[0]
         commit_index -= 1
         commits_to_add.append((line_commit_sha, commit_index))
-    db_connection.executemany("INSERT INTO commits VALUES(?, ?)", commits_to_add)
     if not latest_commit_info:
         commits_to_add.append((first_commit_sha, 1))
+    db_connection.executemany("INSERT INTO commits VALUES(?, ?)", commits_to_add)
+    db_connection.commit()
     return commits_to_add[0][1]
 
 

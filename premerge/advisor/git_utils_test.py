@@ -144,3 +144,35 @@ class GitUtilsTest(unittest.TestCase):
                 "bad_sha", self.repository_path.name, self.db_connection, commit_shas[0]
             )
         )
+
+    def test_get_index_persists_first_commit_and_commits(self):
+        commit_shas = self.setup_repository(2)
+        self.assertEqual(
+            git_utils.get_commit_index(
+                commit_shas[1],
+                self.repository_path.name,
+                self.db_connection,
+                commit_shas[0],
+            ),
+            2,
+        )
+        second_connection = sqlite3.connect(self.db_file.name)
+        try:
+            self.assertEqual(
+                git_utils.get_commit_index(
+                    commit_shas[0],
+                    self.repository_path.name,
+                    second_connection,
+                ),
+                1,
+            )
+            self.assertEqual(
+                git_utils.get_commit_index(
+                    commit_shas[1],
+                    self.repository_path.name,
+                    second_connection,
+                ),
+                2,
+            )
+        finally:
+            second_connection.close()
