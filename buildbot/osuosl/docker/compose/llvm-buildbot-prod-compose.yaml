@@ -25,6 +25,12 @@ services:
       - "${BUILDBOT_PB_PORT:-9990}:9990"
     expose:
       - ${BUILDBOT_PB_PORT:-9990}
+    # Forward SMTP traffic to the host (postfix)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      SMTP_HOST: host.docker.internal
+      SMTP_PORT: 25
     volumes:
       - llvm-zorg:/buildbot/llvm-zorg
       - llvm-zorg-autoupdate:/buildbot/llvm-zorg-autoupdate
@@ -34,9 +40,10 @@ services:
       driver: "local"
       options:
         max-size: "10m"
-        max-file: "3"
+        max-file: "10"
   db:
-#    image: percona/percona-distribution-postgresql:latest
+    # The custom image is used just for synchronize the `postgres` user/group IDs with the host system.
+    # Based onimage : percona/percona-distribution-postgresql:latest
     image: buildbot/postgresql:custom
     container_name: postgresql-prod
     hostname: postgresql-prod
