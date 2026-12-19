@@ -33,10 +33,12 @@ services:
     depends_on:
       - db
     ports:
+      - "9100:9100"
       - "8011:8011"
       - "9990:9990"
     expose:
       - 9990
+      - 9100
     environment:
       BUILDBOT_DB_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db/${POSTGRES_DB}
     volumes:

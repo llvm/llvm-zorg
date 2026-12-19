@@ -23,8 +23,10 @@ services:
     ports:
       - "${BUILDBOT_WEB_PORT:-8011}:8011"
       - "${BUILDBOT_PB_PORT:-9990}:9990"
+      - "${BUILDBOT_METRICS_PORT:-9100}:9100"
     expose:
       - ${BUILDBOT_PB_PORT:-9990}
+      - ${BUILDBOT_METRICS_PORT:-9100}
     volumes:
       - llvm-zorg:/buildbot/llvm-zorg
       - llvm-zorg-autoupdate:/buildbot/llvm-zorg-autoupdate

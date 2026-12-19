@@ -146,6 +146,7 @@ COPY --from=buildbot-build /wheels /wheels
 # Use our local specific requirements for the docker container.
 COPY constraints-master-docker.txt /constraints.txt
 COPY requirements-master-docker-extras.txt /requirements-extras.txt
+COPY requirements-external-plugins.txt /requirements-external-plugins.txt
 
 # Copy custom scripts into the container.
 COPY --chmod=0755 buildbotctl.sh /usr/src/buildbot/buildbotctl.sh
@@ -160,6 +161,7 @@ RUN virtualenv --python=python3 ${BUILDBOT_HOME}/venv && \
     ${BUILDBOT_HOME}/venv/bin/pip3 install --upgrade pip setuptools && \
     ${BUILDBOT_HOME}/venv/bin/pip3 install --no-cache-dir -c /constraints.txt -r /requirements-extras.txt && \
     ${BUILDBOT_HOME}/venv/bin/pip3 install --no-cache-dir /wheels/*.whl && \
+    ${BUILDBOT_HOME}/venv/bin/pip3 install --no-cache-dir -r /requirements-external-plugins.txt && \
     rm -r /root/.cache /wheels
 
 COPY buildbot.tac ${BUILDBOT_HOME}/buildbot.tac

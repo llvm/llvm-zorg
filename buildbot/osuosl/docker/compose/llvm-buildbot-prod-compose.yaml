@@ -23,8 +23,10 @@ services:
     ports:
       - "${BUILDBOT_WEB_PORT:-8011}:8011"
       - "${BUILDBOT_PB_PORT:-9990}:9990"
+      - "${BUILDBOT_METRICS_PORT:-9100}:9100"
     expose:
       - ${BUILDBOT_PB_PORT:-9990}
+      - ${BUILDBOT_METRICS_PORT:-9100}
     # Forward SMTP traffic to the host (postfix)
     extra_hosts:
       - "host.docker.internal:host-gateway"

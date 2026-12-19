@@ -4,4 +4,3 @@ psycopg2-binary==2.9.10; python_version < "3.14"
 psycopg2-binary==2.9.11; python_version >= "3.14"
 txrequests==0.9.6
 cairocffi==1.7.1
-buildbot_prometheus
