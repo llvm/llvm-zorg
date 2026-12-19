@@ -251,12 +251,6 @@ def getMailNotifiers():
                 config = config.options['smtp'],
                 generators = [
                     utils.LLVMDefaultBuildStatusGenerator(
-                        recipients = ["gribozavr@gmail.com"],
-                        builders = ["clang-x86_64-debian-fast"]),
-                    utils.LLVMDefaultBuildStatusGenerator(
-                        recipients = ["tbaeder@redhat.com", "tstellar@redhat.com"],
-                        builders = ["llvm-x86_64-debian-dylib"]),
-                    utils.LLVMDefaultBuildStatusGenerator(
                         recipients = ["llvm.buildmaster@quicinc.com"],
                         builders = ["clang-hexagon-elf"]),
                 utils.LLVMDefaultBuildStatusGenerator(
@@ -300,9 +294,6 @@ def getMailNotifiers():
                         recipients = ["asb@lowrisc.org"],
                         builders = ["llvm-riscv-linux"]),
                     utils.LLVMDefaultBuildStatusGenerator(
-                        recipients = ["gongsu@us.ibm.com", "alexe@us.ibm.com"],
-                        builders = ["mlir-s390x-linux-werror"]),
-                    utils.LLVMDefaultBuildStatusGenerator(
                         recipients = ["phosek@google.com"],
                         builders = ["fuchsia-x86_64-linux"]),
                     utils.LLVMDefaultBuildStatusGenerator(
@@ -334,27 +325,17 @@ def getMailNotifiers():
                             "llvm-clang-ubuntu-x-aarch64-pac-ret",
                             "llvm-clang-ubuntu-x-aarch64-pauthtest"]),
                     utils.LLVMDefaultBuildStatusGenerator(
-                        recipients = ["llvm.buildbot@emea.nec.com"],
-                        builders = ["clang-ve-ninja"]),
-                    utils.LLVMDefaultBuildStatusGenerator(
                         recipients = [
                             "lntue@google.com",
                             "michaelrj@google.com",
                         ],
                         builders = [
-                            "libc-aarch64-ubuntu-dbg",
-                            "libc-aarch64-ubuntu-fullbuild-dbg",
-                            "libc-arm32-qemu-debian-dbg",
-                            "libc-riscv64-debian-dbg",
-                            "libc-riscv64-debian-fullbuild-dbg",
                             "libc-x86_64-debian",
                             "libc-x86_64-debian-dbg-asan",
                             "libc-x86_64-debian-dbg-bootstrap-build",
-                            "libc-x86_64-debian-dbg-lint",
                             "libc-x86_64-debian-fullbuild-dbg",
                             "libc-x86_64-debian-fullbuild-dbg-asan",
                             "libc-x86_64-debian-gcc-fullbuild-dbg",
-                            "libc-x86_64-windows-dbg",
                             "libc-x86_64_debian-dbg"]),
                     utils.LLVMDefaultBuildStatusGenerator(
                         recipients = ["aaron@aaronballman.com"],
@@ -369,21 +350,14 @@ def getMailNotifiers():
                             "ml-opt-rel-x86-64",
                             "ml-opt-devrel-x86-64"]),
                     utils.LLVMDefaultBuildStatusGenerator(
-                        recipients=[
-                            "tejohnson@google.com"],
-                        subject = "ThinLTO WPD Failure: {{ buildername }}",
-                        builders = ["clang-with-thin-lto-wpd-ubuntu"]),
-                    utils.LLVMDefaultBuildStatusGenerator(
                         recipients = ["douglas.yung@sony.com",
                                     "douglasyung.llvm@gmail.com" ],
                         builders = [
                             "llvm-clang-x86_64-sie-ubuntu-fast",
-                            "llvm-clang-x86_64-sie-ps5-fast",
                             "llvm-clang-x86_64-sie-win",
                             "llvm-clang-x86_64-sie-win-release",
                             "llvm-clang-x86_64-gcc-ubuntu",
                             "llvm-clang-x86_64-gcc-ubuntu-release",
-                            "llvm-clang-x86_64-gcc-ubuntu-no-asserts",
                             "cross-project-tests-sie-ubuntu",
                             "cross-project-tests-sie-ubuntu-dwarf5",
                             "clang-x86_64-linux-abi-test",
@@ -412,9 +386,6 @@ def getMailNotifiers():
                             "mlir-nvidia",
                             "ppc64le-mlir-rhel-clang"]),
                     utils.LLVMDefaultBuildStatusGenerator(
-                        recipients=["llvm_arc_buildbot@synopsys.com", "heli@synopsys.com"],
-                        builders = ["arc-builder"]),
-                    utils.LLVMDefaultBuildStatusGenerator(
                         recipients=["dl.gcr.lightning.buildbot@amd.com"],
                         builders = [
                             "clang-hip-vega20",
@@ -435,12 +406,6 @@ def getMailNotifiers():
                         subject = "Build Failure (flang): {{ buildername }}",
                         builders = ["flang-x86_64-windows"]),
                     utils.LLVMDefaultBuildStatusGenerator(
-                        recipients=["offloadbuilder@meinersbur.de"],
-                        subject = "Build Failure (offload): {{ buildername }}",
-                        builders = [
-                            "openmp-offload-cuda-project",
-                            "openmp-offload-cuda-runtime"]),
-                    utils.LLVMDefaultBuildStatusGenerator(
                         recipients=["pollybuilder@meinersbur.de"],
                         subject = "Build Failure (polly): {{ buildername }}",
                         builders = [
@@ -459,14 +424,6 @@ def getMailNotifiers():
                             "cross-project-tests-sie-ubuntu",
                             "llvm-clang-x86_64-sie-win"]),
                     utils.LLVMDefaultBuildStatusGenerator(
-                        recipients = ["kkleine@redhat.com"],
-                        builders = ["standalone-build-x86_64"]),
-                    utils.LLVMDefaultBuildStatusGenerator(
-                        recipients = ["llvm-bolt@meta.com"],
-                        subject = "BOLT NFC checks mismatch (X86)",
-                        mode = ("warnings",),
-                        builders = ["bolt-x86_64-ubuntu-nfc"]),
-                    utils.LLVMDefaultBuildStatusGenerator(
                         recipients = ["llvm-bolt@arm.com", "llvm-bolt@meta.com"],
                         subject = "BOLT NFC checks mismatch (AArch64)",
                         mode = ("warnings",),
@@ -477,9 +434,6 @@ def getMailNotifiers():
                     utils.LLVMDefaultBuildStatusGenerator(
                         recipients = ["lexinadia@google.com", "aidengrossman@google.com"],
                         builders = ["clang-debian-cpp20"]),
-                    utils.LLVMDefaultBuildStatusGenerator(
-                        recipients = ["llvm.buildbot.notification@intel.com"],
-                        builders = ["clang-cmake-x86_64-avx512-linux"]),
                     utils.LLVMDefaultBuildStatusGenerator(
                         recipients = ["szakharin@nvidia.com"],
                         builders = ["flang-runtime-cuda-gcc"]),

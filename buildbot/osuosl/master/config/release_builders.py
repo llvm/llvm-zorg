@@ -75,25 +75,6 @@ all = [
                 )
         },
 
-    {'name' : "llvm-clang-x86_64-expensive-checks-debian-release",
-    'tags'  : ["llvm", "expensive-checks"],
-    'workernames' : ["gribozavr4"],
-    'builddir': "llvm-clang-x86_64-expensive-checks-debian-rel",
-    'factory' : UnifiedTreeBuilder.getCmakeWithNinjaBuildFactory(
-                    depends_on_projects=["llvm", "lld"],
-                    clean=True,
-                    extra_configure_args=[
-                        "-DLLVM_CCACHE_BUILD=ON",
-                        "-DLLVM_ENABLE_EXPENSIVE_CHECKS=ON",
-                        "-DLLVM_ENABLE_WERROR=OFF",
-                        "-DCMAKE_BUILD_TYPE=Release",
-                        "-DCMAKE_CXX_FLAGS=-U_GLIBCXX_DEBUG",
-                        "-DLLVM_LIT_ARGS=-v -vv -j96"],
-                    env={
-                        'PATH':'/home/llvmbb/bin/clang-latest/bin:/home/llvmbb/bin:/usr/local/bin:/usr/local/bin:/usr/bin:/bin',
-                        'CC': 'clang', 'CXX': 'clang++',
-                    })},
-
 # Cross builders.
 
     {'name' : "llvm-clang-win-x-armv7l-release",
@@ -261,21 +242,6 @@ all = [
                     extra_configure_args_lto_stage=[
                         '-DLLVM_PARALLEL_LINK_JOBS=14',
                     ])},
-
-# OpenMP builders.
-
-    {'name' : "openmp-clang-x86_64-linux-debian-release",
-    'tags'  : ["openmp"],
-    'workernames' : ["gribozavr4"],
-    'builddir': "openmp-clang-x86_64-linux-debian-rel",
-    'factory' : OpenMPBuilder.getOpenMPCMakeBuildFactory(
-                    extraCmakeArgs=[
-                        '-DLLVM_CCACHE_BUILD=ON',
-                    ],
-                    env={
-                        'PATH':'/home/llvmbb/bin/clang-latest/bin:/home/llvmbb/bin:/usr/local/bin:/usr/local/bin:/usr/bin:/bin',
-                        'CC': 'clang', 'CXX': 'clang++',
-                    })},
 
 # Sony builders.
 

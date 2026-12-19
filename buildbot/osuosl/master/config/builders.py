@@ -59,32 +59,6 @@ all = [
 
 # Clang fast builders.
 
-    {'name' : "clang-x86_64-debian-fast",
-    'tags'  : ["clang", "fast"],
-    'collapseRequests': False,
-    'workernames':["gribozavr4"],
-    'builddir':"clang-x86_64-debian-fast",
-    'factory' : UnifiedTreeBuilder.getCmakeWithNinjaBuildFactory(
-                    llvm_srcdir="llvm.src",
-                    obj_dir="llvm.obj",
-                    clean=True,
-                    depends_on_projects=['llvm','clang','clang-tools-extra','compiler-rt'],
-                    extra_configure_args=[
-                        "-DLLVM_CCACHE_BUILD=ON",
-                        "-DCOMPILER_RT_BUILD_BUILTINS:BOOL=OFF",
-                        "-DCOMPILER_RT_BUILD_ORC:BOOL=OFF",
-                        "-DCOMPILER_RT_BUILD_SANITIZERS:BOOL=OFF",
-                        "-DCOMPILER_RT_BUILD_XRAY:BOOL=OFF",
-                        "-DCOMPILER_RT_INCLUDE_TESTS:BOOL=OFF",
-                        "-DCOMPILER_RT_BUILD_LIBFUZZER:BOOL=OFF",
-                        "-DCMAKE_C_FLAGS=-Wdocumentation -Wno-documentation-deprecated-sync",
-                        "-DCMAKE_CXX_FLAGS=-std=c++11 -Wdocumentation -Wno-documentation-deprecated-sync",
-                    ],
-                    env={
-                        'PATH':'/home/llvmbb/bin/clang-latest/bin:/home/llvmbb/bin:/usr/local/bin:/usr/local/bin:/usr/bin:/bin',
-                        'CC': 'clang', 'CXX': 'clang++',
-                    })},
-
     {'name' : "llvm-clang-x86_64-win-fast",
     'tags'  : ["clang", "fast"],
     'collapseRequests': False,
@@ -139,32 +113,6 @@ all = [
                         "-DLLVM_TARGETS_TO_BUILD=X86",
                         "-DLLVM_USE_LINKER=gold"])},
 
-    {'name': "llvm-clang-x86_64-sie-ps5-fast",
-    'tags'  : ["clang", "llvm", "clang-tools-extra", "lld", "cross-project-tests"],
-    'collapseRequests': False,
-    'workernames': ["sie-linux-worker4"],
-    'builddir': "llvm-ps5-fast",
-    'factory': UnifiedTreeBuilder.getCmakeWithNinjaBuildFactory(
-                    depends_on_projects=['llvm','clang','clang-tools-extra','lld','cross-project-tests'],
-                    extra_configure_args=[
-                        "-DCMAKE_C_COMPILER=gcc",
-                        "-DCMAKE_CXX_COMPILER=g++",
-                        "-DCMAKE_BUILD_TYPE=Release",
-                        "-DCLANG_ENABLE_ARCMT=OFF",
-                        "-DCLANG_ENABLE_CIR=OFF",
-                        "-DCLANG_ENABLE_CLANGD=OFF",
-                        "-DCLANG_RESOURCE_DIR=../lib/clang",
-                        "-DCLANG_VENDOR=SIE",
-                        "-DCLANG_VENDOR_UTI=SIE",
-                        "-DLLVM_BUILD_RUNTIME=OFF",
-                        "-DLLVM_CCACHE_BUILD=ON",
-                        "-DLLVM_INCLUDE_EXAMPLES=OFF",
-                        "-DLLVM_DEFAULT_TARGET_TRIPLE=x86_64-sie-ps5",
-                        "-DLLVM_ENABLE_ASSERTIONS=ON",
-                        "-DLLVM_LIT_ARGS=--verbose -j100 --timeout=900",
-                        "-DLLVM_TARGETS_TO_BUILD=X86",
-                        "-DLLVM_USE_LINKER=gold"])},
-
 # Expensive checks builders.
 
     {'name' : "llvm-clang-x86_64-expensive-checks-ubuntu",
@@ -213,26 +161,6 @@ all = [
                         "-DLLVM_ENABLE_WERROR=OFF",
                         "-DCMAKE_BUILD_TYPE=Debug",
                         "-DLLVM_PARALLEL_LINK_JOBS=14"])},
-
-    {'name' : "llvm-clang-x86_64-expensive-checks-debian",
-    'tags'  : ["llvm", "expensive-checks"],
-    'collapseRequests' : False,
-    'workernames' : ["gribozavr4"],
-    'builddir': "llvm-clang-x86_64-expensive-checks-debian",
-    'factory' : UnifiedTreeBuilder.getCmakeWithNinjaBuildFactory(
-                    depends_on_projects=["llvm", "lld"],
-                    clean=True,
-                    extra_configure_args=[
-                        "-DLLVM_CCACHE_BUILD=ON",
-                        "-DLLVM_ENABLE_EXPENSIVE_CHECKS=ON",
-                        "-DLLVM_ENABLE_WERROR=OFF",
-                        "-DCMAKE_BUILD_TYPE=Release",
-                        "-DCMAKE_CXX_FLAGS=-U_GLIBCXX_DEBUG",
-                        "-DLLVM_LIT_ARGS=-v -vv -j96"],
-                    env={
-                        'PATH':'/home/llvmbb/bin/clang-latest/bin:/home/llvmbb/bin:/usr/local/bin:/usr/local/bin:/usr/bin:/bin',
-                        'CC': 'clang', 'CXX': 'clang++',
-                    })},
 
 # Cross builders.
 
@@ -651,7 +579,7 @@ all = [
 
     {'name' : "clang-arm64-windows-msvc-2stage",
     'tags'  : ["clang"],
-    'workernames' : ["linaro-armv8-windows-msvc-02", "linaro-armv8-windows-msvc-03", "arm-bbot-clang-arm64-windows-msvc-2stage"],
+    'workernames' : ["linaro-armv8-windows-msvc-02", "arm-bbot-clang-arm64-windows-msvc-2stage"],
     'builddir': "clang-arm64-windows-msvc-2stage",
     'factory' : ClangBuilder.getClangCMakeBuildFactory(
                     vs="manual",
@@ -696,22 +624,6 @@ all = [
                         "-DLLVM_ENABLE_ASSERTIONS=ON",
                         "-DLLVM_TARGETS_TO_BUILD=X86",
                         "-DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=M68k"])},
-
-    {'name' : "clang-mips64el-linux",
-    'tags'  : ["clang"],
-    'workernames' : ["debian-tritium-mips64el"],
-    'builddir': "clang-mips64el-linux",
-    'factory' : ClangBuilder.getClangCMakeBuildFactory(
-                    clean=False,
-                    checkout_lld=False,
-                    enable_runtimes=None,
-                    useTwoStage=False,
-                    stage1_config='Release',
-                    extra_cmake_args=['-DLLVM_ENABLE_ASSERTIONS=ON',
-                                      '-DLLVM_PARALLEL_LINK_JOBS=4',
-                                      '-DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON',
-                                      '-DCMAKE_C_COMPILER_TARGET="mips64el-unknown-linux-gnu"',
-                                      '-DLLVM_TARGETS_TO_BUILD=Mips'])},
 
     {'name' : "clang-ppc64le-linux-test-suite",
     'tags'  : ["clang", "ppc", "ppc64le"],
@@ -936,54 +848,6 @@ all = [
                         "-DCMAKE_C_COMPILER:FILEPATH=/local/clang+llvm-12.0.0-x86_64-linux-gnu-ubuntu-16.04/bin/clang",
                         "-DCMAKE_CXX_COMPILER:FILEPATH=/local/clang+llvm-12.0.0-x86_64-linux-gnu-ubuntu-16.04/bin/clang++"])},
 
-    ## X86_64 AVX512 Clang+LLVM check-all + test-suite
-    {'name' : "clang-cmake-x86_64-avx512-linux",
-    'tags'  : ["clang"],
-    'workernames' : ["avx512-intel64"],
-    'builddir': "clang-cmake-x86_64-avx512-linux",
-    'factory' : ClangBuilder.getClangCMakeBuildFactory(
-                    clean=False,
-                    checkout_clang_tools_extra=False,
-                    checkout_compiler_rt=False,
-                    checkout_lld=False,
-                    useTwoStage=False,
-                    runTestSuite=True,
-                    testsuite_flags=['--cflag', '-march=cascadelake', '--threads=32', '--build-threads=32'],
-                    env={'PATH':'/usr/bin/ccache:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'},
-                    extra_cmake_args=[
-                        "-DLLVM_ENABLE_ASSERTIONS=ON",
-                        "-DCMAKE_C_FLAGS='-march=cascadelake'",
-                        "-DCMAKE_CXX_FLAGS='-march=cascadelake'",
-                        "-DLLVM_ENABLE_RUNTIMES=compiler-rt",
-                        "-DCOMPILER_RT_BUILD_SANITIZERS=OFF",
-                        "-DLLVM_TARGETS_TO_BUILD='X86'"])},
-
-    ## Windows X86_64 AVX512 Clang+LLVM check-all + test-suite
-    {'name' : "clang-cmake-x86_64-avx512-win",
-    'tags'  : ["clang"],
-    'workernames' : ["avx512-intel64-win"],
-    'builddir': "clang-cmake-x86_64-avx512-win",
-    'factory' : ClangBuilder.getClangCMakeBuildFactory(
-                    vs="autodetect",
-                    vs_target_arch='x64',
-                    stage1_config='Debug',
-                    clean=True,
-                    checkout_clang_tools_extra=True,
-                    checkout_compiler_rt=False,
-                    checkout_lld=False,
-                    useTwoStage=False,
-                    runTestSuite=False,
-                    testsuite_flags=['--cflag', '-march=cascadelake', '--threads=32', '--build-threads=32'],
-                    extra_cmake_args=[
-                        "-DCMAKE_C_FLAGS='-march=cascadelake'",
-                        "-DCMAKE_CXX_FLAGS='-march=cascadelake'",
-                        "-DCMAKE_C_COMPILER=icx.EXE",
-                        "-DMAKE_CXX_COMPILER=icx.EXE",
-                        "-DLLVM_ENABLE_RUNTIMES=compiler-rt",
-                        "-DCOMPILER_RT_BUILD_SANITIZERS=OFF",
-                        "-DCOMPILER_RT_BUILD_ORC=OFF",
-                        "-DLLVM_TARGETS_TO_BUILD=X86"])},
-
     {'name' : "clang-xcore-ubuntu-20-x64",
     'tags'  : ["clang"],
     'workernames' : ["xcore-ubuntu20-x64"],
@@ -1170,25 +1034,6 @@ all = [
                         "-DLLVM_LIT_ARGS=--verbose --timeout=900",
                         "-DLLVM_TARGETS_TO_BUILD=AArch64"])},
 
-    {'name': "llvm-clang-x86_64-gcc-ubuntu-no-asserts",
-    'tags'  : ["llvm", "clang", "clang-tools-extra", "compiler-rt", "lld", "cross-project-tests"],
-    'workernames': ["doug-worker-6"],
-    'builddir': "gcc-no-asserts",
-    'factory': UnifiedTreeBuilder.getCmakeWithNinjaBuildFactory(
-                    depends_on_projects=['llvm','clang','clang-tools-extra','compiler-rt','lld','cross-project-tests'],
-                    extra_configure_args=[
-                        "-DCMAKE_C_COMPILER=gcc",
-                        "-DCMAKE_CXX_COMPILER=g++",
-                        "-DCMAKE_BUILD_TYPE=Release",
-                        "-DCLANG_ENABLE_CIR=OFF",
-                        "-DCLANG_ENABLE_CLANGD=OFF",
-                        "-DLLVM_BUILD_RUNTIME=ON",
-                        "-DLLVM_BUILD_TESTS=ON",
-                        "-DLLVM_ENABLE_ASSERTIONS=OFF",
-                        "-DLLVM_INCLUDE_EXAMPLES=OFF",
-                        "-DLLVM_LIT_ARGS=--verbose --timeout=900",
-                        "-DLLVM_USE_LINKER=gold"])},
-
     {'name': "llvm-clang-x86_64-ubuntu26-flmd",
      'tags': ["llvm", "clang"],
      'workernames': ["sie-linux-worker6"],
@@ -1292,15 +1137,6 @@ all = [
                     "polly/ci/polly-x86_64-linux-shlib-plugin.py",
                     depends_on_projects=["llvm", "polly"],
                 )},
-
-    {'name' : "polly-x86_64-linux-test-suite",
-    'tags'  : ["polly"],
-    'workernames' : ["polly-x86_64-fdcserver", "minipc-1050ti-linux"],
-    'builddir': "polly-x86_64-linux-test-suite",
-    'factory' : ScriptedBuilder.getScriptedBuildFactory(
-                      "polly/ci/polly-x86_64-linux-test-suite.py",
-                      depends_on_projects=["llvm", "clang", "polly"],
-                    )},
 
 # AOSP builders.
 
@@ -1448,18 +1284,6 @@ all = [
 
 # LLD builders.
 
-    {'name' : "ppc64le-lld-multistage-test",
-    'tags'  : ["lld", "ppc", "ppc64le"],
-    'workernames' : ["ppc64le-lld-multistage-test"],
-    'builddir': "ppc64le-lld-multistage-test",
-    'factory' : UnifiedTreeBuilder.getCmakeWithNinjaMultistageBuildFactory(
-                    extra_configure_args=[
-                        '-DLLVM_ENABLE_ASSERTIONS=ON',
-                        '-DLLVM_LIT_ARGS=-svj 256',
-                        '-DCMAKE_C_COMPILER_LAUNCHER=ccache',
-                        '-DCMAKE_CXX_COMPILER_LAUNCHER=ccache'],
-                    depends_on_projects=['llvm', 'clang', 'lld'])},
-
     {'name' : "lld-x86_64-ubuntu-fast",
     'tags'  : ["lld"],
     'collapseRequests': False,
@@ -1492,21 +1316,6 @@ all = [
                     extra_configure_args=[
                         '-DCLANG_ENABLE_CIR=OFF',
                     ])},
-
-    {'name' : "clang-with-thin-lto-wpd-ubuntu",
-    'tags'  : ["clang","lld","LTO"],
-    'workernames' : ["thinlto-x86-64-bot1", "thinlto-x86-64-bot2"],
-    'builddir': "clang-with-thin-lto-wpd-ubuntu",
-    'factory' : ClangLTOBuilder.getClangWithLTOBuildFactory(
-                    jobs=72,
-                    lto='thin',
-                    extra_configure_args=[
-                        '-DLLVM_CCACHE_BUILD=ON',
-                    ],
-                    extra_configure_args_lto_stage=[
-                        '-DCMAKE_CXX_FLAGS=-O3 -Xclang -fwhole-program-vtables -fno-split-lto-unit',
-                        '-DCMAKE_C_FLAGS=-O3 -Xclang -fwhole-program-vtables -fno-split-lto-unit',
-                        '-DCMAKE_EXE_LINKER_FLAGS=-Wl,--lto-whole-program-visibility -fuse-ld=lld'])},
 
     {'name' : "clang-with-lto-ubuntu",
     'tags'  : ["clang","lld","LTO"],
@@ -1621,24 +1430,6 @@ all += [
                         '-DLLVM_TARGETS_TO_BUILD=SystemZ',
                         '-DLLVM_ENABLE_PROJECTS=mlir',
                         '-DLLVM_LIT_ARGS=-vj 4',
-                    ])},
-
-    {'name' : "mlir-s390x-linux-werror",
-    'tags'  : ["mlir", "s390x"],
-    'workernames' : ["onnx-mlir-nowarn-linux-s390x"],
-    'builddir': "onnx-mlir-nowarn-linux-s390x",
-    'factory' : UnifiedTreeBuilder.getCmakeWithNinjaBuildFactory(
-                    clean=True,
-                    checks = ['check-mlir'],
-                    targets = ['check-mlir-build-only'],
-                    depends_on_projects=['llvm','mlir'],
-                    extra_configure_args=[
-                        "-DCMAKE_BUILD_TYPE=Release",
-                        "-DLLVM_ENABLE_PROJECTS=mlir",
-                        "-DLLVM_ENABLE_ASSERTIONS=ON",
-                        "-DLLVM_ENABLE_RTTI=ON",
-                        "-DLLVM_ENABLE_WERROR=ON",
-                        "-DLLVM_TARGETS_TO_BUILD=host",
                     ])},
 
 # Sanitizer builders.
@@ -1835,32 +1626,6 @@ all += [
 
 # OpenMP builders.
 
-    {'name' : "openmp-gcc-x86_64-linux-debian",
-    'tags'  : ["openmp"],
-    'workernames' : ["gribozavr4"],
-    'builddir': "openmp-gcc-x86_64-linux-debian",
-    'factory' : OpenMPBuilder.getOpenMPCMakeBuildFactory(
-                    extraCmakeArgs=[
-                        '-DLLVM_CCACHE_BUILD=ON',
-                    ],
-                    env={
-                        'PATH':'/home/llvmbb/bin/clang-latest/bin:/home/llvmbb/bin:/usr/local/bin:/usr/local/bin:/usr/bin:/bin',
-                        'CC': 'clang', 'CXX': 'clang++',
-                    })},
-
-    {'name' : "openmp-clang-x86_64-linux-debian",
-    'tags'  : ["openmp"],
-    'workernames' : ["gribozavr4"],
-    'builddir': "openmp-clang-x86_64-linux-debian",
-    'factory' : OpenMPBuilder.getOpenMPCMakeBuildFactory(
-                    extraCmakeArgs=[
-                        '-DLLVM_CCACHE_BUILD=ON',
-                    ],
-                    env={
-                        'PATH':'/home/llvmbb/bin/clang-latest/bin:/home/llvmbb/bin:/usr/local/bin:/usr/local/bin:/usr/bin:/bin',
-                        'CC': 'clang', 'CXX': 'clang++',
-                    })},
-
     {'name' : "openmp-s390x-linux",
     'tags'  : ["openmp"],
     'workernames' : ["systemz-1"],
@@ -1872,80 +1637,7 @@ all += [
                         "-DLLVM_ENABLE_ASSERTIONS=ON",
                     ])},
 
-    {'name' : "openmp-offload-cuda-project",
-    'tags'  : ["openmp"],
-    'workernames' : ["minipc-1050ti-linux"],
-    'builddir': "openmp-offload-cuda-project",
-    'factory' : OpenMPBuilder.getOpenMPCMakeBuildFactory(
-                        clean=True,
-                        enable_runtimes=['offload'],
-                        extraCmakeArgs=[
-                                "-DCUDAToolkit_ROOT=/opt/cuda",
-                                "-DCLANG_ENABLE_STATIC_ANALYZER=OFF",
-                                "-DCLANG_ENABLE_ARCMT=OFF",
-                                "-DCLANG_ENABLE_OBJC_REWRITER=OFF",
-                                "-DLLVM_TARGETS_TO_BUILD=X86;NVPTX",
-                                "-DLLVM_ENABLE_LLD=ON",
-                                '-DLLVM_PARALLEL_LINK_JOBS=2',
-                                "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
-                                "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
-                            ],
-                        install=True,
-                        add_lit_checks=["check-offload"],
-                        testsuite=True,
-                        testsuite_sollvevv=True,
-                        extraTestsuiteCmakeArgs=[
-                            "-DTEST_SUITE_OFFLOADING_C_FLAGS=--offload-arch=native;--cuda-path=/opt/cuda",
-                            "-DTEST_SUITE_OFFLOADING_C_LDFLAGS=--offload-arch=native;--cuda-path=/opt/cuda",
-                            "-DTEST_SUITE_OFFLOADING_CXX_FLAGS=--offload-arch=native;--cuda-path=/opt/cuda",
-                            "-DTEST_SUITE_OFFLOADING_CXX_LDFLAGS=--offload-arch=native;--cuda-path=/opt/cuda",
-                            "-DSYSTEM_GPU=nvidia", "-DTEST_SUITE_SYSTEM_GPU=nvidia",
-                        ],
-                        add_openmp_lit_args=["--time-tests"],
-                    )},
-
-    {'name' : "openmp-offload-cuda-runtime",
-    'tags'  : ["openmp"],
-    'workernames' : ["minipc-1050ti-linux"],
-    'builddir': "openmp-offload-cuda-runtime",
-    'factory' : OpenMPBuilder.getOpenMPCMakeBuildFactory(
-                        clean=True,
-                        enable_runtimes=['openmp', 'offload'],
-                        extraCmakeArgs=[
-                                "-DCUDAToolkit_ROOT=/opt/cuda",
-                                "-DCLANG_ENABLE_STATIC_ANALYZER=OFF",
-                                "-DCLANG_ENABLE_ARCMT=OFF",
-                                "-DCLANG_ENABLE_OBJC_REWRITER=OFF",
-                                "-DLLVM_TARGETS_TO_BUILD=X86;NVPTX",
-                                "-DLLVM_ENABLE_LLD=ON",
-                                '-DLLVM_PARALLEL_LINK_JOBS=2',
-                                "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
-                                "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
-                            ],
-                        install=True,
-                        add_lit_checks=["check-offload"],
-                        testsuite=True,
-                        testsuite_sollvevv=True,
-                        extraTestsuiteCmakeArgs=[
-                            "-DTEST_SUITE_OFFLOADING_C_FLAGS=--offload-arch=native;--cuda-path=/opt/cuda",
-                            "-DTEST_SUITE_OFFLOADING_C_LDFLAGS=--offload-arch=native;--cuda-path=/opt/cuda",
-                            "-DTEST_SUITE_OFFLOADING_CXX_FLAGS=--offload-arch=native;--cuda-path=/opt/cuda",
-                            "-DTEST_SUITE_OFFLOADING_CXX_LDFLAGS=--offload-arch=native;--cuda-path=/opt/cuda",
-                            "-DSYSTEM_GPU=nvidia", "-DTEST_SUITE_SYSTEM_GPU=nvidia",
-                        ],
-                        add_openmp_lit_args=["--time-tests"],
-                    )},
-
 # OpenMP AMDGPU Builders
-    {'name' : "openmp-offload-amdgpu-runtime",
-    'tags'  : ["openmp"],
-    'workernames' : ["omp-vega20-0"],
-    'builddir': "openmp-offload-amdgpu-runtime",
-    'factory' : ScriptedBuilder.getScriptedBuildFactory(
-                        "offload/ci/openmp-offload-amdgpu-runtime.py",
-                        depends_on_projects=['llvm','clang','lld', 'offload', 'openmp', 'compiler-rt'],
-                    )},
-
     {'name' : "openmp-offload-amdgpu-runtime-2",
     'tags'  : ["openmp"],
     'workernames' : ["rocm-worker-hw-02"],
@@ -2110,42 +1802,6 @@ all += [
 
 # libc Builders.
 
-    {'name' : 'libc-x86_64-windows-dbg',
-    'tags'  : ["libc"],
-    'workernames' : ['libc-x86_64-windows'],
-    'builddir': 'libc-x86_64-windows',
-    'factory' : AnnotatedBuilder.getAnnotatedBuildFactory(
-                    script="libc-windows.py",
-                    depends_on_projects=['llvm', 'libc', 'clang', 'clang-tools-extra'],
-                    extra_args=['--debug'])},
-
-    {'name' : 'libc-arm32-qemu-debian-dbg',
-    'tags'  : ["libc"],
-    'workernames' : ['libc-arm32-qemu-debian'],
-    'builddir': 'libc-arm32-qemu-debian-dbg',
-    'factory' : AnnotatedBuilder.getAnnotatedBuildFactory(
-                    script="libc-linux.py",
-                    depends_on_projects=['llvm', 'libc', 'clang', 'clang-tools-extra'],
-                    extra_args=['--debug'])},
-
-    {'name' : 'libc-aarch64-ubuntu-dbg',
-    'tags'  : ["libc"],
-    'workernames' : ['libc-aarch64-ubuntu'],
-    'builddir': 'libc-aarch64-ubuntu',
-    'factory' : AnnotatedBuilder.getAnnotatedBuildFactory(
-                    script="libc-linux.py",
-                    depends_on_projects=['llvm', 'libc', 'clang', 'clang-tools-extra'],
-                    extra_args=['--debug'])},
-
-    {'name' : "libc-aarch64-ubuntu-fullbuild-dbg",
-    'tags'  : ["libc"],
-    'workernames' : ["libc-aarch64-ubuntu"],
-    'builddir': "libc-aarch64-ubuntu-fullbuild-dbg",
-    'factory' : AnnotatedBuilder.getAnnotatedBuildFactory(
-                    script="libc-linux.py",
-                    depends_on_projects=['llvm', 'libc', 'clang', 'clang-tools-extra'],
-                    extra_args=['--debug'])},
-
     {'name' : 'libc-x86_64-debian',
     'tags'  : ["libc"],
     'workernames' : ['libc-x86_64-debian'],
@@ -2207,42 +1863,6 @@ all += [
                     script="libc-linux.py",
                     depends_on_projects=['llvm', 'libc', 'clang', 'clang-tools-extra'],
                     extra_args=['--debug', '--asan'])},
-
-    {'name' : "libc-x86_64-debian-dbg-lint",
-    'tags'  : ["libc"],
-    'workernames' : ["libc-lint-worker"],
-    'builddir': "libc-x86_64-debian-dbg-lint",
-    'factory' : AnnotatedBuilder.getAnnotatedBuildFactory(
-                    script="libc-linux.py",
-                    depends_on_projects=['llvm', 'libc'],
-                    extra_args=['--debug'])},
-
-    {'name' : 'libc-riscv64-debian-dbg',
-    'tags'  : ["libc"],
-    'workernames' : ['libc-riscv64-debian'],
-    'builddir': 'libc-riscv64-debian-dbg',
-    'factory' : AnnotatedBuilder.getAnnotatedBuildFactory(
-                    script="libc-linux.py",
-                    depends_on_projects=['llvm', 'libc'],
-                    extra_args=['--debug'])},
-
-    {'name' : "libc-riscv64-debian-fullbuild-dbg",
-    'tags'  : ["libc"],
-    'workernames' : ["libc-riscv64-debian"],
-    'builddir': "libc-riscv64-debian-fullbuild-dbg",
-    'factory' : AnnotatedBuilder.getAnnotatedBuildFactory(
-                    script="libc-linux.py",
-                    depends_on_projects=['llvm', 'libc'],
-                    extra_args=['--debug'])},
-
-    {'name' : "libc-riscv32-qemu-yocto-fullbuild-dbg",
-    'tags'  : ["libc"],
-    'workernames' : ["rv32gc-qemu-system"], # TODO: workername?
-    'builddir': "libc-riscv32-qemu-yocto-fullbuild-dbg",
-    'factory' : AnnotatedBuilder.getAnnotatedBuildFactory(
-                    script="libc-linux.py",
-                    depends_on_projects=['llvm', 'libc'],
-                    extra_args=['--debug'])},
 
 # Flang builders.
 
@@ -2415,20 +2035,6 @@ all += [
                         "-DCLANG_ENABLE_CIR:BOOL=OFF"
                     ])},
 
-    {'name' : "flang-x86_64-knl-linux",
-    'tags'  : ["flang"],
-    'workernames' : ["alcf-theta-flang"],
-    'builddir': "flang-x86_64-knl-linux",
-    'factory' : UnifiedTreeBuilder.getCmakeWithNinjaBuildFactory(
-                    depends_on_projects=['llvm','mlir','clang','flang'],
-                    extra_configure_args=[
-                        "-DLLVM_TARGETS_TO_BUILD=X86",
-                        "-DCMAKE_C_COMPILER=gcc",
-                        "-DCMAKE_CXX_COMPILER=g++",
-                        "-DLLVM_INSTALL_UTILS=ON",
-                        "-DCMAKE_CXX_STANDARD=17",
-                    ])},
-
     {'name' : 'ppc64le-flang-rhel-clang',
     'tags'  : ["flang", "ppc", "ppc64le"],
     'workernames' : ['ppc64le-flang-rhel-test'],
@@ -2528,18 +2134,6 @@ all += [
                         "-DLLVM_CCACHE_BUILD=ON"])},
 
 # Builders responsible building Sphinx documentation.
-
-    {'name' : "lld-sphinx-docs",
-    'tags'  : ["lld", "doc"],
-    'workernames' : ["gribozavr3"],
-    'builddir': "lld-sphinx-docs",
-    'factory' : SphinxDocsBuilder.getSphinxDocsBuildFactory(lld_html=True)},
-
-    {'name':"libunwind-sphinx-docs",
-    'tags'  : ["libunwind", "doc"],
-    'workernames':["gribozavr3"],
-    'builddir':"libunwind-sphinx-docs",
-    'factory': SphinxDocsBuilder.getSphinxRuntimesDocsBuildFactory(libunwind_html=True)},
 
     {'name' : "polly-sphinx-docs",
     'tags'  : ["llvm", "doc"],
@@ -2655,15 +2249,6 @@ all += [
     'factory' : CudaBuilder.getCudaGpuTestFactory(gpu_libc = True, gpu_lock = True)},
 
 # HIP builders.
-    {'name' : "clang-hip-vega20",
-    'tags'  : ["clang"],
-    'workernames' : ["hip-vega20-0"],
-    'builddir': "clang-hip-vega20",
-    'factory' : AnnotatedBuilder.getAnnotatedBuildFactory(
-                    script="hip-build.sh",
-                    checkout_llvm_sources=False,
-                    script_interpreter=None)},
-
     {'name' : "amdgpu-hip-blender",
     'tags'  : ["clang"],
     'workernames' : ["AMD-bb-w-04"],
@@ -2674,52 +2259,6 @@ all += [
                     script_interpreter=None)},
 
 # VE builders.
-    {'name' : "clang-ve-ninja",
-    'tags'  : ["clang"],
-    'workernames':["hpce-ve-main"],
-    'builddir':"clang-ve-ninja",
-    'factory' : AnnotatedBuilder.getAnnotatedBuildFactory(
-                    script="ve-linux.py",
-                    depends_on_projects=['llvm', 'clang', 'compiler-rt', 'libcxx'])},
-    {'name' : "clang-ve-staging",
-    'tags'  : ["clang"],
-    'workernames':["hpce-ve-staging"],
-    'builddir':"clang-ve-staging",
-    'factory' : AnnotatedBuilder.getAnnotatedBuildFactory(
-                    script="ve-linux.py",
-                    depends_on_projects=['llvm', 'clang', 'compiler-rt', 'libcxx'])},
-
-    # Build the LLVM dylib .so with all backends and link tools to it
-    {'name' : 'llvm-x86_64-debian-dylib',
-    'tags'  : ['llvm'],
-    'collapseRequests': False,
-    'workernames': ['gribozavr4'],
-    'builddir': 'llvm-x86_64-debian-dylib',
-    'factory' : UnifiedTreeBuilder.getCmakeWithNinjaBuildFactory(
-                    clean=True,
-                    depends_on_projects=['llvm', 'clang', 'lldb', 'lld', 'clang-tools-extra'],
-                    checks=['check-clang', 'check-llvm', 'check-lld', 'check-clang-extra'],
-                    extra_configure_args=[
-                        '-DCMAKE_BUILD_TYPE=Release',
-                        '-DLLVM_ENABLE_ASSERTIONS=On',
-                        '-DLLVM_BUILD_EXAMPLES=Off',
-                        "-DLLVM_LIT_ARGS=-v --xunit-xml-output test-results.xml",
-                        '-DLLVM_TARGETS_TO_BUILD=all',
-                        '-DCMAKE_EXPORT_COMPILE_COMMANDS=1',
-                        '-DLLVM_BUILD_LLVM_DYLIB=On',
-                        '-DLLVM_LINK_LLVM_DYLIB=On',
-                        '-DCLANG_BUILD_CLANG_DYLIB=On',
-                        '-DCLANG_LINK_CLANG_DYLIB=On',
-                        '-DBUILD_SHARED_LIBS=Off',
-                        '-DLLVM_ENABLE_LLD=Off',
-                        '-DLLVM_ENABLE_BINDINGS=Off',
-                        '-DLLVM_CCACHE_BUILD=ON',
-                    ],
-                    env={
-                        'PATH':'/home/llvmbb/bin/clang-latest/bin:/home/llvmbb/bin:/usr/local/bin:/usr/local/bin:/usr/bin:/bin',
-                        'CC': 'clang', 'CXX': 'clang++',
-                    })},
-
     {'name' : "clang-solaris11-amd64",
     'tags' : ["clang"],
     'workernames' : ["solaris11-amd64"],
@@ -2820,106 +2359,7 @@ all += [
              "-DCMAKE_CXX_FLAGS=-Wno-deprecated-enum-enum-conversion -Wno-deprecated-declarations -Wno-deprecated-anon-enum-enum-conversion -Wno-ambiguous-reversed-operator",
          ])},
 
-    # Target ARC from Synopsys
-    {'name': "arc-builder",
-     'tags': ["clang", "lld"],
-     'workernames' : ["arc-worker"],
-     'builddir': "arc-folder",
-     'factory': UnifiedTreeBuilder.getCmakeWithNinjaBuildFactory(
-        depends_on_projects=["llvm", "clang", "lld"],
-        extra_configure_args=[
-             "-DCMAKE_EXPORT_COMPILE_COMMANDS:BOOL=ON",
-             "-DLLVM_ENABLE_ASSERTIONS:BOOL=ON",
-             "-DLLVM_TOOL_CLANG_TOOLS_EXTRA_BUILD=0",
-             "-DLLVM_ENABLE_LIBPFM=OFF",
-             "-DLLVM_TARGETS_TO_BUILD=X86",
-             "-DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=ARC",
-         ])},
-
-
     # BOLT builders managed by Meta
-    {'name' : 'bolt-x86_64-ubuntu-nfc',
-    'tags'  : ["bolt"],
-    'collapseRequests': False,
-    'workernames' : ['bolt-worker'],
-    'builddir': "bolt-x86_64-ubuntu-nfc",
-    'factory' : BOLTBuilder.getBOLTCmakeBuildFactory(
-                    bolttests=True,
-                    depends_on_projects=['bolt', 'llvm'],
-                    extra_configure_args=[
-                        "-DLLVM_APPEND_VC_REV=OFF",
-                        "-DCMAKE_EXE_LINKER_FLAGS='-Wl,--build-id=none'",
-                        "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
-                        "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
-                        "-DLLVM_ENABLE_PROJECTS=clang;lld;bolt",
-                        "-DLLVM_TARGETS_TO_BUILD=X86;AArch64;RISCV",
-                        ],
-                    is_nfc=True,
-                    )},
-
-    {'name': "bolt-x86_64-ubuntu-clang",
-    'tags': ["bolt"],
-    'workernames':["bolt-worker"],
-    'builddir': "bolt-x86_64-ubuntu-clang",
-    'factory' : BOLTBuilder.getBOLTCmakeBuildFactory(
-                    bolttests=False,
-                    clean=True,
-                    depends_on_projects=['bolt', 'clang', 'lld', 'llvm'],
-                    caches=[
-                        'clang/cmake/caches/BOLT.cmake',
-                        'clang/cmake/caches/BOLT-PGO.cmake',
-                    ],
-                    targets=['clang-bolt'],
-                    checks=['stage2-clang-bolt'],
-                    extra_configure_args=[
-                        "-DCMAKE_C_COMPILER=gcc",
-                        "-DCMAKE_CXX_COMPILER=g++",
-                        "-DLLVM_APPEND_VC_REV=OFF",
-                        "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
-                        "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
-                        "-DLLVM_ENABLE_LLD=ON",
-                        "-DBOOTSTRAP_LLVM_ENABLE_LLD=ON",
-                        "-DBOOTSTRAP_BOOTSTRAP_LLVM_ENABLE_LLD=ON",
-                        "-DPGO_INSTRUMENT_LTO=Thin",
-                        ],
-                    )},
-
-    {'name': "bolt-x86_64-ubuntu-dylib",
-    'tags': ["bolt"],
-    'workernames':["bolt-worker"],
-    'builddir': "bolt-x86_64-ubuntu-dylib",
-    'factory' : BOLTBuilder.getBOLTCmakeBuildFactory(
-                    bolttests=False,
-                    depends_on_projects=['bolt', 'lld', 'llvm'],
-                    extra_configure_args=[
-                        "-DLLVM_APPEND_VC_REV=OFF",
-                        "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
-                        "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
-                        "-DLLVM_ENABLE_PROJECTS=bolt;clang;lld",
-                        "-DLLVM_TARGETS_TO_BUILD=X86;AArch64;RISCV",
-                        "-DLLVM_LINK_LLVM_DYLIB=ON",
-                        "-DLLVM_ENABLE_LLD=ON",
-                        ],
-                    )},
-
-    {'name': "bolt-x86_64-ubuntu-shared",
-    'tags': ["bolt"],
-    'workernames':["bolt-worker"],
-    'builddir': "bolt-x86_64-ubuntu-shared",
-    'factory' : BOLTBuilder.getBOLTCmakeBuildFactory(
-                    bolttests=False,
-                    depends_on_projects=['bolt', 'lld', 'llvm'],
-                    extra_configure_args=[
-                        "-DLLVM_APPEND_VC_REV=OFF",
-                        "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
-                        "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
-                        "-DLLVM_ENABLE_PROJECTS=bolt;clang;lld",
-                        "-DLLVM_TARGETS_TO_BUILD=X86;AArch64;RISCV",
-                        "-DBUILD_SHARED_LIBS=ON",
-                        "-DLLVM_ENABLE_LLD=ON",
-                        ],
-                    )},
-
     {'name': "bolt-aarch64-ubuntu-clang-shared-meta",
     'tags': ["bolt"],
     'workernames':["bolt-worker-aarch64-meta"],
@@ -3050,68 +2490,6 @@ all += [
              'CXX': 'clang++',
              'LD': 'lld',
          })},
-
-    # Standalone builder
-    {'name' : "standalone-build-x86_64",
-    'tags'  : ["clang"],
-    'workernames':["standalone-build-x86_64"],
-    'builddir':"standalone-build-x86_64",
-    'factory' : AnnotatedBuilder.getAnnotatedBuildFactory(
-                    script="standalone-build.sh",
-                    checkout_llvm_sources=False,
-                    script_interpreter=None)},
-
-    ## CSKY check-all + test-suite in soft-float
-    {'name' : "clang-csky-soft",
-    'tags'  : ["clang"],
-    'workernames' : ["thead-clang-csky"],
-    'builddir':"clang-csky-softfp",
-    'factory' : ClangBuilder.getClangCMakeBuildFactory(
-                clean=False,
-                checkout_clang_tools_extra=False,
-                checkout_compiler_rt=False,
-                checkout_lld=False,
-                testStage1=True,
-                useTwoStage=False,
-                stage1_config='Release',
-                runTestSuite=True,
-                testsuite_flags=[
-                    '--cflags', '-mcpu=c860 -latomic -DSMALL_PROBLEM_SIZE',
-                    '--cppflags', '-mcpu=c860 -latomic -DSMALL_PROBLEM_SIZE',
-                    '--run-under=/mnt/qemu/bin/qemu-cskyv2 -cpu c860 -csky-extend denormal=on -L /mnt/gcc-csky/csky-linux-gnuabiv2/libc/ck860 -E LD_LIBRARY_PATH=/mnt/gcc-csky/csky-linux-gnuabiv2/lib/ck860',
-                    '--cmake-define=SMALL_PROBLEM_SIZE=On',
-                    '--cmake-define=TEST_SUITE_USER_MODE_EMULATION=True',
-                    '--threads=32', '--build-threads=32'],
-                extra_cmake_args=[
-                    "-DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD='CSKY'",
-                    "-DLLVM_DEFAULT_TARGET_TRIPLE='csky-unknown-linux'",
-                    "-DGCC_INSTALL_PREFIX=/mnt/gcc-csky/"])},
-
-    ## CSKY check-all + test-suite in hard-float
-    {'name' : "clang-csky-hardfp",
-    'tags'  : ["clang"],
-    'workernames' : ["thead-clang-csky"],
-    'builddir':"clang-csky-hardfp",
-    'factory' : ClangBuilder.getClangCMakeBuildFactory(
-                clean=False,
-                checkout_clang_tools_extra=False,
-                checkout_compiler_rt=False,
-                checkout_lld=False,
-                testStage1=True,
-                useTwoStage=False,
-                stage1_config='Release',
-                runTestSuite=True,
-                testsuite_flags=[
-                    '--cflags', '-mcpu=c860 -latomic -mhard-float -DSMALL_PROBLEM_SIZE',
-                    '--cppflags', '-mcpu=c860 -latomic -mhard-float -DSMALL_PROBLEM_SIZE',
-                    '--run-under=/mnt/qemu/bin/qemu-cskyv2 -cpu c860 -csky-extend denormal=on -L /mnt/gcc-csky/csky-linux-gnuabiv2/libc/ck860/hard-fp -E LD_LIBRARY_PATH=/mnt/gcc-csky/csky-linux-gnuabiv2/lib/ck860/hard-fp',
-                    '--cmake-define=SMALL_PROBLEM_SIZE=On',
-                    '--cmake-define=TEST_SUITE_USER_MODE_EMULATION=True',
-                    '--threads=32', '--build-threads=32'],
-                extra_cmake_args=[
-                    "-DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD='CSKY'",
-                    "-DLLVM_DEFAULT_TARGET_TRIPLE='csky-unknown-linux'",
-                    "-DGCC_INSTALL_PREFIX=/mnt/gcc-csky/"])},
 
     # NVPTX builders
     {'name' : "llvm-nvptx-nvidia-ubuntu",
@@ -3311,26 +2689,6 @@ all += [
                         'TEMP'       : util.Interpolate("%(prop:builddir)s/build"),
                     })},
 
-
-    ## RISC-V RV64GC check-all running under qemu-user.
-    {'name' : "clang-rv64gc-qemu-user-single-stage",
-    'tags'  : ["llvm", "clang"],
-    'workernames' : ["rv64gc-qemu-user"],
-    'builddir': "clang-rv64gc",
-    'factory' : UnifiedTreeBuilder.getCmakeWithNinjaBuildFactory(
-                    depends_on_projects=["llvm", "clang", "clang-tools-extra", "lld"],
-                    checks=['check-all'],
-                    extra_configure_args=[
-                        "-DCMAKE_BUILD_TYPE=Release",
-                        "-DLLVM_ENABLE_ASSERTIONS=ON",
-                        "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
-                        "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
-                        "-DLLVM_TARGETS_TO_BUILD=all"],
-                    env={
-                        'CC':'clang',
-                        'CXX': 'clang++',
-                    })},
-
     ## RISC-V RVA20 profile check-all 2-stage. The second stage is
     # cross-compiled on the x86 host and then lit runs under a qemu-system image
     # using the just-built artifacts.
@@ -3365,28 +2723,6 @@ all += [
                     "-DCOMPILER_RT_BUILD_SANITIZERS=OFF",
                     "-DCMAKE_C_FLAGS='-menable-experimental-extensions -march=rva23u64'",
                     "-DCMAKE_CXX_FLAGS='-menable-experimental-extensions -march=rva23u64'"]
-                )},
-
-    ## RISC-V RVA23 profile with -mrvv-vector-bits=zvl check-all 2-stage
-    {'name' : "clang-riscv-rva23-mrvv-vec-bits-2stage",
-    'workernames' : ["rise-clang-riscv-rva23-mrvv-vec-bits-2stage"],
-    'builddir':"clang-riscv-rva23-mrvv-vec-bits-2stage",
-    'factory' : ClangBuilder.getClangCMakeBuildFactory(
-                clean=False,
-                useTwoStage=True,
-                runTestSuite=False,
-                testStage1=False,
-                extra_cmake_args=[
-                    "-DCMAKE_C_COMPILER=clang",
-                    "-DCMAKE_CXX_COMPILER=clang++",
-                    "-DLLVM_ENABLE_LLD=True",
-                    "-DLLVM_TARGETS_TO_BUILD=RISCV",
-                    "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
-                    "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache"],
-                extra_stage2_cmake_args=[
-                    "-DLLVM_ENABLE_LLD=True",
-                    "-DCMAKE_C_FLAGS='-menable-experimental-extensions -march=rva23u64 -mrvv-vector-bits=zvl'",
-                    "-DCMAKE_CXX_FLAGS='-menable-experimental-extensions -march=rva23u64 -mrvv-vector-bits=zvl'"]
                 )},
 
     ## RISC-V RVA23 profile with EVL vectorizer check-all 2-stage
