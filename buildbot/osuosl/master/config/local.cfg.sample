@@ -75,6 +75,17 @@ db_url=sqlite:///state.sqlite
 # [GitHub Status]
 # Note: enabled by default in production mode.
 # enabled=False
+
+# Enable LLVMFailGitHubReporter notification reporter.
+# enable_failreporter=True
+
+# Enable LLVMFailGitHubLabeler reporter.
+# enable_labeler=True
+
+# Enable GitHubStatusPush reporter.
+# enable_statuspush=True
+
+# Github access token (required)
 # token=<token>
 
 # [GitHub Auth]
