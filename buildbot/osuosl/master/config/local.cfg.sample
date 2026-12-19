@@ -24,6 +24,9 @@ master_name=localhost
 master_url=http://localhost:8011/
 master_protocol=http
 # rsync_user=<user>
+# Enable exposing Prometheus metrics on http://<host>:9100/metrics
+# enable_metrics=no
+# metrics_port=9100
 
 # Register the workers without entry inside [Worker Passwords] section.
 # (change to 'yes' for development)
