@@ -57,7 +57,7 @@ def memory_description():
 
         return f"{gib:.0f} GiB"
     except ImportError:
-        psutil = None   
+        psutil = None
     return None
 
 

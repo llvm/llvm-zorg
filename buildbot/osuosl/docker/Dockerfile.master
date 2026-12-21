@@ -83,7 +83,7 @@ RUN cd /usr/src/buildbot && \
     git tag -a v4.4.0 -m "LLVM Buildbot 4.4.0"
 
 # 3. Build standalone wheels for master and all www plugins.
-# Note: the build will create its own virtualenv in /usr/src/buildbot/.venv[python3], 
+# Note: the build will create its own virtualenv in /usr/src/buildbot/.venv[python3],
 # which is not used in the final image.
 RUN \
     cd /usr/src/buildbot \

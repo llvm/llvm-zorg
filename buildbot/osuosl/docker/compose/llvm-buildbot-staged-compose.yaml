@@ -5,7 +5,7 @@
 #
 # .env
 #   PG_DATA=/opt/docker/stagebot/postgresql<-staged-g0>/data
-# Note: use 5433 for gX instances 
+# Note: use 5433 for gX instances
 #   PG_PORT=5432
 # Note: use 8012 for gX instances
 #   BUILDBOT_WEB_PORT=8011

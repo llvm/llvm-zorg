@@ -52,7 +52,7 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
-      
+
   db:
     image: "postgres:18"
     restart: unless-stopped
@@ -79,7 +79,7 @@ services:
     volumes:
       - dumb-templates:/buildbot/templates
       - worker:/buildbot/worker
-      
+
     links:
       - llvm-buildbot
     logging:
@@ -99,8 +99,8 @@ services:
     ports:
       - "1025:1025"
       - "8025:8025"
-      # Optional dedicated metrics port to use with MP_ENABLE_PROMETHEUS 
-      #- "9091:9091" 
+      # Optional dedicated metrics port to use with MP_ENABLE_PROMETHEUS
+      #- "9091:9091"
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1

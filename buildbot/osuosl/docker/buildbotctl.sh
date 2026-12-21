@@ -24,7 +24,7 @@ echo "Buildbot config dir: $BUILDBOT_CONFIG_DIR"
 
 cd $BUILDBOT_HOME
 
-export PATH="$BUILDBOT_HOME/venv/bin:$PATH" 
+export PATH="$BUILDBOT_HOME/venv/bin:$PATH"
 
 check_init_zorg() {
     if [ ! -f "$BUILDBOT_ZORG/.git/config" ]
@@ -65,7 +65,7 @@ check_init_zorg() {
 
 cmd_start() {
     check_init_zorg "$@"
-    
+
     # Fixed buildbot master not start error in docker
     rm -f "$BUILDBOT_HOME/twistd.pid"
     # wait for db to start by trying to upgrade the master
@@ -95,7 +95,7 @@ cmd_stop() {
 
 }
 
-cmd_restart() {    
+cmd_restart() {
     check_init_zorg "$@"
 
     if [ -f /.dockerenv ]; then
@@ -115,12 +115,12 @@ cmd_startworker() {
     : "${BUILDBOT_BASEDIR:=$BUILDBOT_HOME}"
     export BUILDBOT_BASEDIR
     echo "BUILDBOT_BASEDIR: $BUILDBOT_BASEDIR"
-    
-    : "${DUMB_WORKER_DIR:=$HOME/dumb-worker}" 
+
+    : "${DUMB_WORKER_DIR:=$HOME/dumb-worker}"
 
     if [ -f "$DUMB_WORKER_DIR/bin/dumb-util.sh" ]
     then
-        export PATH="$DUMB_WORKER_DIR/bin:$PATH" 
+        export PATH="$DUMB_WORKER_DIR/bin:$PATH"
     fi
 
     if [ -f "$BUILDBOT_HOME/gethostinfo.py" ]
@@ -129,7 +129,7 @@ cmd_startworker() {
         mkdir -p "$BUILDBOT_HOME/info"
         python3 "$BUILDBOT_HOME/gethostinfo.py" "$BUILDBOT_HOME/info/host"
     fi
-    
+
     exec $BUILDBOT_HOME/venv/bin/twistd --pidfile= -ny buildbot.tac
 }
 

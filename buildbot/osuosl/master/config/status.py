@@ -26,7 +26,7 @@ status_email_fromaddr = str(config.options.get('smtp', 'fromaddr',
 if config.options.has_section('smtp') and not config.options.has_option('smtp', 'fromaddr'):
     config.options.set('smtp', 'fromaddr', status_email_fromaddr)
     log.msg(f"Setting default SMTP fromaddr to {status_email_fromaddr}")
-    
+
 @implementer(interfaces.IEmailLookup)
 class LLVMEmailLookup(util.ComparableMixin):
     compare_attrs = ("reNoreply")
@@ -102,11 +102,11 @@ def getReporters():
 
     r=[]
     r.extend(chain(
-        getGitHubReporters(), 
-        getIRCNotifiers(), 
+        getGitHubReporters(),
+        getIRCNotifiers(),
         getMailNotifiers()
     ))
-             
+
     return [x for x in r if x]
 
 def getGitHubReporters():
@@ -121,7 +121,7 @@ def getGitHubReporters():
         if not token:
             raise ConfigErrors("GitHub Status token is not configured.")
         verbose = config.options.getboolean('GitHub Status', 'verbose', fallback=False)
-        
+
         fail_reporter_builders = [b.get('name') for b in config.builders.all if 'silent' not in b.get('tags', [])]
         labeler_builders = [
             'llvm-nvptx-nvidia-ubuntu',
