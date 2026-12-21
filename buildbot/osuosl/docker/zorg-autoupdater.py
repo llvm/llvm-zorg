@@ -2,7 +2,7 @@
 """Validate an updated LLVM Zorg checkout before applying it to Buildbot.
 
     Supports the following section in the local.cfg file:
-    
+
     [zorg-autoupdater]
     enabled = true
     repo_url = https://github.com/llvm/llvm-zorg.git
@@ -267,7 +267,7 @@ def main():
         # If the configuration section exists and is not enabled, exit early.
         LOG.info("Zorg autoupdater is disabled in the configuration.")
         return 0
-                
+
     to = notification_settings()
 
     # get these parameters from command-line arguments or configuration
@@ -285,7 +285,7 @@ def main():
 
     staging_arg = Path(args.staging_root).expanduser().resolve()
     LOG.info("Staging root: %s", staging_arg)
-    
+
     working_baseline = git(working, "rev-parse", "HEAD").stdout.strip()
     LOG.info("Working baseline revision: %s", working_baseline)
 
