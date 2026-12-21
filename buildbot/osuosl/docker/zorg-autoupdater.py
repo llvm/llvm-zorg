@@ -97,6 +97,8 @@ def parse_args():
     parser.add_argument("-s", "--staging-root", default=os.environ.get("BUILDBOT_STAGED_ZORG"))
     parser.add_argument("-c", "--config", help="INI config file (defaults to local.cfg in working-root)")
     parser.add_argument("--dry-run", action="store_true", default=False, help="Perform a dry run without making changes")
+    parser.add_argument("--no-restart", action="store_true", default=False, help="Skip restarting the buildbot after updates")
+    parser.add_argument("--no-reconfigure", action="store_true", default=False, help="Skip reconfiguring the buildbot after updates")
     parser.add_argument("--zorg-repo-url", default=None)
     parser.add_argument("--zorg-branch-name", default=None)
     args = parser.parse_args()
@@ -330,10 +332,18 @@ def main():
                 return 1
 
             if config_changes and not zorg_changes:
+                if args.no_reconfigure:
+                    LOG.info("Skipping reconfigure due to --no-reconfigure flag")
+                    notify(to, "SUCCEEDED (reconfigure skipped)", details)
+                    return 0
                 LOG.info("Reconfiguring working Buildbot")
                 notify(to, "SUCCEEDED (reconfig)", details)
                 run(["buildbot", "reconfig", working], cwd=working)
             elif zorg_changes:
+                if args.no_restart:
+                    LOG.info("Skipping restart due to --no-restart flag")
+                    notify(to, "SUCCEEDED (restart skipped)", details)
+                    return 0
                 notify(to, "SUCCEEDED (restart)", details)
                 if Path("/.dockerenv").exists():
                     LOG.info("Restarting container by terminating PID 1")

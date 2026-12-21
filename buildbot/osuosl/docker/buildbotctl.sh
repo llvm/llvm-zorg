@@ -108,7 +108,7 @@ cmd_restart() {
 cmd_updateconfig() {
     check_init_zorg "$@"
 
-    zorg-autoupdater -w "$BUILDBOT_ZORG" -s "$BUILDBOT_STAGED_ZORG"
+    zorg-autoupdater -w "$BUILDBOT_ZORG" -s "$BUILDBOT_STAGED_ZORG" -c "$BUILDBOT_BASEDIR/config/local.cfg" "$@"
 }
 
 cmd_startworker() {
