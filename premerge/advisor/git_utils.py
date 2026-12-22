@@ -7,14 +7,45 @@ REPOSITORY_URL = "https://github.com/llvm/llvm-project"
 FIRST_COMMIT_SHA = "f8f7f1b67c8ee5d81847955dc36fab86a6d129ad"
 
 
+def _is_git_repository(repository_path: str) -> bool:
+    return os.path.exists(os.path.join(repository_path, ".git")) or os.path.isfile(
+        os.path.join(repository_path, "HEAD")
+    )
+
+
+def _git_dir(repository_path: str) -> str:
+    dot_git = os.path.join(repository_path, ".git")
+    if os.path.exists(dot_git):
+        return dot_git
+    return repository_path
+
+
 def clone_repository_if_not_present(
     repository_path: str, repository_url=REPOSITORY_URL
 ):
-    if not os.path.exists(os.path.join(repository_path, ".git")):
+    if not _is_git_repository(repository_path):
         logging.info("Cloning git repository.")
         subprocess.run(
-            ["git", "clone", repository_url, os.path.basename(repository_path)],
+            [
+                "git",
+                "clone",
+                "--bare",
+                "--filter=tree:0",
+                repository_url,
+                os.path.basename(repository_path),
+            ],
             cwd=os.path.dirname(repository_path),
+            check=True,
+        )
+        subprocess.run(
+            [
+                "git",
+                "--git-dir",
+                repository_path,
+                "config",
+                "remote.origin.fetch",
+                "+refs/heads/*:refs/heads/*",
+            ],
             check=True,
         )
         logging.info("Finished cloning git repository.")
@@ -26,8 +57,9 @@ def _get_and_add_commit_index(
     db_connection: sqlite3.Connection,
     first_commit_sha,
 ) -> int | None:
+    git_dir = _git_dir(repository_path)
     # Ensure the repository is up to date.
-    subprocess.run(["git", "fetch"], cwd=repository_path, check=True)
+    subprocess.run(["git", "--git-dir", git_dir, "fetch"], check=True)
     # Get the highest indexed commit so we can ensure we only add new
     # commits.
     latest_commit_info = db_connection.execute(
@@ -40,8 +72,15 @@ def _get_and_add_commit_index(
         latest_sha = first_commit_sha
         latest_index = 1
     log_output = subprocess.run(
-        ["git", "log", "--oneline", "--no-abbrev", f"{latest_sha}..{commit_sha}"],
-        cwd=repository_path,
+        [
+            "git",
+            "--git-dir",
+            git_dir,
+            "log",
+            "--oneline",
+            "--no-abbrev",
+            f"{latest_sha}..{commit_sha}",
+        ],
         stdout=subprocess.PIPE,
     )
     if log_output.returncode != 0:

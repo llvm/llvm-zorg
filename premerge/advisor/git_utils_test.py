@@ -61,9 +61,26 @@ class GitUtilsTest(unittest.TestCase):
         git_utils.clone_repository_if_not_present(
             utils_repo_path, self.repository_path.name
         )
+        # Cloning again should be a no-op for an existing bare repository.
+        git_utils.clone_repository_if_not_present(
+            utils_repo_path, self.repository_path.name
+        )
+        is_bare = subprocess.run(
+            ["git", "--git-dir", utils_repo_path, "rev-parse", "--is-bare-repository"],
+            stdout=subprocess.PIPE,
+            check=True,
+        )
+        self.assertEqual(is_bare.stdout.decode("utf-8").strip(), "true")
         log_process = subprocess.run(
-            ["git", "log", "--oneline", "--no-abbrev", "--max-count=5"],
-            cwd=utils_repo_path,
+            [
+                "git",
+                "--git-dir",
+                utils_repo_path,
+                "log",
+                "--oneline",
+                "--no-abbrev",
+                "--max-count=5",
+            ],
             stdout=subprocess.PIPE,
             check=True,
         )
