@@ -71,13 +71,14 @@ RUN mkdir -p /var/lib/buildkite-agent
 
 FROM bazel-base AS bazel-buildkite
 
-RUN echo 'install buildkite' ;\
-    apt-get install -y apt-transport-https gnupg;\
-    sh -c 'echo deb https://apt.buildkite.com/buildkite-agent stable main > /etc/apt/sources.list.d/buildkite-agent.list' ;\
-    apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 32A37959C2FA5C3C99EFBC32A79206696452D198 ;\
-    apt-get update ;\
-    apt-get install -y buildkite-agent; \
-    apt-get clean;
+RUN echo 'install buildkite' && \
+    curl -fsSL https://keys.openpgp.org/vks/v1/by-fingerprint/32A37959C2FA5C3C99EFBC32A79206696452D198 | \
+      gpg --dearmor -o /usr/share/keyrings/buildkite-agent-archive-keyring.gpg && \
+    echo "deb [signed-by=/usr/share/keyrings/buildkite-agent-archive-keyring.gpg] https://apt.buildkite.com/buildkite-agent stable main" \
+      > /etc/apt/sources.list.d/buildkite-agent.list && \
+    apt-get update && \
+    apt-get install -y buildkite-agent && \
+    apt-get clean
 
 COPY --chown=buildkite-agent:buildkite-agent docker/pre-checkout /etc/buildkite-agent/hooks
 
