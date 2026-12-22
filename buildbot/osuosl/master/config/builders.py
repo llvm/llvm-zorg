@@ -431,6 +431,7 @@ all = [
                     clean=True,
                     useTwoStage=True,
                     runTestSuite=True,
+                    testStage1=False,
                     testsuite_flags=[
                         '--use-make=ninja',
                         '--succinct-compile-output',
