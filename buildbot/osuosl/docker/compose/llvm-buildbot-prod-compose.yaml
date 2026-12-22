@@ -1,0 +1,97 @@
+# llvm-buildbot-prod-compose.yaml
+#
+# Run:
+#   docker compose -f llvm-buildbot-prod-compose.yaml up -d
+#
+# .env
+#   PG_DATA=/opt/docker/stagebot/postgresql<-prod>/data
+# Note: use 5433 for gX instances
+#   PG_PORT=5432
+# Note: use 8012 for gX instances
+#   BUILDBOT_WEB_PORT=8011
+
+services:
+  llvm-buildbot:
+    image: buildbot/llvm-buildbot:custom
+    container_name: llvm-buildbot
+    hostname: llvm-buildbot
+    restart: unless-stopped
+    links:
+      - db
+    depends_on:
+      - db
+    ports:
+      - "${BUILDBOT_WEB_PORT:-8011}:8011"
+      - "${BUILDBOT_PB_PORT:-9990}:9990"
+      - "${BUILDBOT_METRICS_PORT:-9100}:9100"
+    expose:
+      - ${BUILDBOT_PB_PORT:-9990}
+      - ${BUILDBOT_METRICS_PORT:-9100}
+    # Forward SMTP traffic to the host (postfix)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      SMTP_HOST: host.docker.internal
+      SMTP_PORT: 25
+    volumes:
+      - llvm-zorg:/buildbot/llvm-zorg
+      - llvm-zorg-autoupdate:/buildbot/llvm-zorg-autoupdate
+      - ./local.prod.cfg:/buildbot/local.cfg:ro
+      - ./worker-passwords.prod.cfg:/buildbot/worker-passwords.cfg:ro
+    logging:
+      driver: "local"
+      options:
+        max-size: "10m"
+        max-file: "10"
+  db:
+    # The custom image is used just for synchronize the `postgres` user/group IDs with the host system.
+    # Based onimage : percona/percona-distribution-postgresql:latest
+    image: buildbot/postgresql:custom
+    container_name: postgresql-prod
+    hostname: postgresql-prod
+    restart: unless-stopped
+    user: ${PG_UID:-999}:${PG_GID:-999}
+    # Environment vars:
+    #   POSTGRES_PASSWORD=secret_db_pass
+    env_file:
+      - .env.pg.prod
+    volumes:
+      # percona-distribution-postgresql
+      - ${PG_DATA}:/data/db
+      # postgresql:18
+      #- ${PG_DATA}:/var/lib/postgresql
+
+  # latest == 3
+  pmm-client:
+    image: percona/pmm-client:latest
+    container_name: pmm-agent-prod
+    restart: unless-stopped
+    # Environment vars:
+    #   PMM_AGENT_SETUP_NODE_NAME=my_node_name
+    #   PMM_AGENT_SETUP_NODE_TYPE=container
+    #   PMM_AGENT_SERVER_ADDRESS=X.X.X.X:443
+    #   PMM_AGENT_SERVER_USERNAME=service_token
+    #   PMM_AGENT_SERVER_PASSWORD=YOUR_GLSA_TOKEN
+    #   PMM_AGENT_SERVER_INSECURE_TLS=1
+    #   PMM_AGENT_SETUP=1
+    #   PMM_AGENT_CONFIG_FILE=config/pmm-agent.yaml
+    #   PMM_AGENT_SETUP_FORCE=1
+    env_file:
+      - .env.pmm-client.prod
+    depends_on:
+      - db
+    # The client hooks directly into the database engine network
+    network_mode: "service:db"
+
+volumes:
+  llvm-zorg:
+    labels:
+      com.volume.description: "LLVM Zorg Working Directory"
+    driver: local
+    driver_opts:
+      type: none
+      device: ${LLVM_ZORG_ROOT:-./llvm-zorg}
+      o: bind
+  llvm-zorg-autoupdate:
+    labels:
+      com.volume.description: "LLVM Zorg Autoupdater Volume"

@@ -1,0 +1,3 @@
+# External Buildbot plugins.
+# These modules will be installed after the Buildbot core packages and plugins.
+buildbot_prometheus

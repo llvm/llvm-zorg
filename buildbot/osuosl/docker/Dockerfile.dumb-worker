@@ -37,7 +37,7 @@ RUN apt-get update \
     # so we need to simulate that here.  See https://github.com/Yelp/dumb-init
     dumb-init \
     curl \
-    && rm -rf /var/lib/apt/lists/* 
+    && rm -rf /var/lib/apt/lists/*
 
 ARG BUILDBOT_REPO_URL="https://github.com/gkistanova/buildbot.git"
 ARG BUILDBOT_REPO_BRANCH="llvm/4.x"
@@ -71,7 +71,7 @@ COPY gethostinfo.py ${BUILDBOT_HOME}/gethostinfo.py
 COPY gethostinfo.ini ${BUILDBOT_HOME}/gethostinfo.ini
 
 RUN $BUILDBOT_HOME/venv/bin/pip3 install /usr/src/buildbot/worker \
-    && mkdir -p "${BUILDBOT_HOME}/dumb-worker/logs" \
+    && mkdir -p "${BUILDBOT_HOME}/dumb-worker" \
     && mkdir -p $BUILDBOT_HOME/info \
     && echo $BUILDBOT_ADMIN > ${BUILDBOT_HOME}/info/admin \
     && chown -R buildbot $BUILDBOT_HOME/

@@ -209,7 +209,7 @@ class LLVMMailNotifier(MailNotifier):
         # user=
         # password=
         # fromaddr=llvm.buildmaster@lab.llvm.org
-        # Note: alias for `dumpMailsToLog` parameter. 
+        # Note: alias for `dumpMailsToLog` parameter.
         # logmail=False
 
         if config is not None:

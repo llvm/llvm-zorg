@@ -26,7 +26,7 @@ status_email_fromaddr = str(config.options.get('smtp', 'fromaddr',
 if config.options.has_section('smtp') and not config.options.has_option('smtp', 'fromaddr'):
     config.options.set('smtp', 'fromaddr', status_email_fromaddr)
     log.msg(f"Setting default SMTP fromaddr to {status_email_fromaddr}")
-    
+
 @implementer(interfaces.IEmailLookup)
 class LLVMEmailLookup(util.ComparableMixin):
     compare_attrs = ("reNoreply")
@@ -102,11 +102,11 @@ def getReporters():
 
     r=[]
     r.extend(chain(
-        getGitHubReporters(), 
-        getIRCNotifiers(), 
+        getGitHubReporters(),
+        getIRCNotifiers(),
         getMailNotifiers()
     ))
-             
+
     return [x for x in r if x]
 
 def getGitHubReporters():
@@ -121,7 +121,7 @@ def getGitHubReporters():
         if not token:
             raise ConfigErrors("GitHub Status token is not configured.")
         verbose = config.options.getboolean('GitHub Status', 'verbose', fallback=False)
-        
+
         fail_reporter_builders = [b.get('name') for b in config.builders.all if 'silent' not in b.get('tags', [])]
         labeler_builders = [
             'llvm-nvptx-nvidia-ubuntu',
@@ -131,48 +131,59 @@ def getGitHubReporters():
         ]
         status_reporter_builders = [b.get('name') for b in chain(config.builders.all, config.release_builders.all) if 'silent' not in b.get('tags', [])]
 
-        r.extend([
-            utils.LLVMFailGitHubReporter(
-                token = token,
-                generators = [
-                    utils.LLVMFailBuildGenerator(
-                        builders = fail_reporter_builders
-                    )
-                ]
-            ),
+        if config.options.getboolean('GitHub Status', 'enable_failreporter', fallback=True):
+            r.append(
+                utils.LLVMFailGitHubReporter(
+                    token = token,
+                    generators = [
+                        utils.LLVMFailBuildGenerator(
+                            builders = fail_reporter_builders
+                        )
+                    ]
+                )
+            )
+            log.msg("GitHub Fail reporter has been configured for the following builders: \n\t{}".format(
+                ",\n\t".join(fail_reporter_builders)))
+        else:
+            log.msg("GitHub Fail reporter has not been configured (disabled by settings: 'enable_failreporter=no').")
 
-            utils.LLVMFailGitHubLabeler(
-                token = token,
-                generators = [
-                    utils.LLVMFailBuildGenerator(
-                        message_formatter = utils.LLVMLabelFormatter(label='backend:NVPTX'),
-                        is_message_needed_filter = is_message_needed_nvptx_backend,
-                        builders = labeler_builders
-                    )
-                ]
-            ),
+        if config.options.getboolean('GitHub Status', 'enable_labeler', fallback=True):
+            r.append(
+                utils.LLVMFailGitHubLabeler(
+                    token = token,
+                    generators = [
+                        utils.LLVMFailBuildGenerator(
+                            message_formatter = utils.LLVMLabelFormatter(label='backend:NVPTX'),
+                            is_message_needed_filter = is_message_needed_nvptx_backend,
+                            builders = labeler_builders
+                        )
+                    ]
+                )
+            )
+            log.msg("GitHub Labeler has been configured for the following builders: \n\t{}".format(
+                ",\n\t".join(labeler_builders)))
+        else:
+            log.msg("GitHub Labeler has not been configured (disabled by settings: 'enable_labeler=no').")
 
-            # Report github status for all the release builders,
-            # i.e. those with the "release" tag.
-            reporters.GitHubStatusPush(
-                token = token,
-                context = Interpolate("%(prop:buildername)s"),
-                verbose = verbose,
-                generators = [
-                    BuildStartEndStatusGenerator(
-                        builders = status_reporter_builders
-                    ),
-                ])
-        ])
+        if config.options.getboolean('GitHub Status', 'enable_statuspush', fallback=True):
+            r.append(
+                reporters.GitHubStatusPush(
+                    token = token,
+                    context = Interpolate("%(prop:buildername)s"),
+                    verbose = verbose,
+                    generators = [
+                        BuildStartEndStatusGenerator(
+                            builders = status_reporter_builders
+                        ),
+                    ])
+            )
 
-        log.msg("GitHub Fail reporter has been configured for the following builders: \n\t{}".format(
-            ",\n\t".join(fail_reporter_builders)))
-        log.msg("GitHub Labeler has been configured for the following builders: \n\t{}".format(
-            ",\n\t".join(labeler_builders)))
-        log.msg("GitHub Status reporter has been configured for the following builders: \n\t{}".format(
-            ",\n\t".join(status_reporter_builders)))
+            log.msg("GitHub Status reporter has been configured for the following builders: \n\t{}".format(
+                ",\n\t".join(status_reporter_builders)))
+        else:
+            log.msg("GitHub Status reporter has not been configured (disabled by settings: 'enable_statuspush=no').")
     else:
-        log.msg("Warning: No 'GitHub Status' notifier has been configured.")
+        log.msg("Warning: GitHub reporters have not been configured.")
 
     return r
 

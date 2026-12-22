@@ -2,7 +2,7 @@
 """Validate an updated LLVM Zorg checkout before applying it to Buildbot.
 
     Supports the following section in the local.cfg file:
-    
+
     [zorg-autoupdater]
     enabled = true
     repo_url = https://github.com/llvm/llvm-zorg.git
@@ -97,6 +97,8 @@ def parse_args():
     parser.add_argument("-s", "--staging-root", default=os.environ.get("BUILDBOT_STAGED_ZORG"))
     parser.add_argument("-c", "--config", help="INI config file (defaults to local.cfg in working-root)")
     parser.add_argument("--dry-run", action="store_true", default=False, help="Perform a dry run without making changes")
+    parser.add_argument("--no-restart", action="store_true", default=False, help="Skip restarting the buildbot after updates")
+    parser.add_argument("--no-reconfigure", action="store_true", default=False, help="Skip reconfiguring the buildbot after updates")
     parser.add_argument("--zorg-repo-url", default=None)
     parser.add_argument("--zorg-branch-name", default=None)
     args = parser.parse_args()
@@ -267,7 +269,7 @@ def main():
         # If the configuration section exists and is not enabled, exit early.
         LOG.info("Zorg autoupdater is disabled in the configuration.")
         return 0
-                
+
     to = notification_settings()
 
     # get these parameters from command-line arguments or configuration
@@ -285,7 +287,7 @@ def main():
 
     staging_arg = Path(args.staging_root).expanduser().resolve()
     LOG.info("Staging root: %s", staging_arg)
-    
+
     working_baseline = git(working, "rev-parse", "HEAD").stdout.strip()
     LOG.info("Working baseline revision: %s", working_baseline)
 
@@ -330,10 +332,18 @@ def main():
                 return 1
 
             if config_changes and not zorg_changes:
+                if args.no_reconfigure:
+                    LOG.info("Skipping reconfigure due to --no-reconfigure flag")
+                    notify(to, "SUCCEEDED (reconfigure skipped)", details)
+                    return 0
                 LOG.info("Reconfiguring working Buildbot")
                 notify(to, "SUCCEEDED (reconfig)", details)
                 run(["buildbot", "reconfig", working], cwd=working)
             elif zorg_changes:
+                if args.no_restart:
+                    LOG.info("Skipping restart due to --no-restart flag")
+                    notify(to, "SUCCEEDED (restart skipped)", details)
+                    return 0
                 notify(to, "SUCCEEDED (restart)", details)
                 if Path("/.dockerenv").exists():
                     LOG.info("Restarting container by terminating PID 1")

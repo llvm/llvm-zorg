@@ -17,14 +17,14 @@ USER root
 
 # Update the UID/GID and correct file ownerships
 RUN if [ -f /etc/alpine-release ]; then \
-        # Alpine Linux syntax
-        apk add --no-cache shadow && \
-        groupmod -g ${PG_GID} postgres && \
-        usermod -u ${PG_UID} -g ${PG_GID} postgres; \
+    # Alpine Linux syntax
+    apk add --no-cache shadow && \
+    groupmod -g ${PG_GID} postgres && \
+    usermod -u ${PG_UID} -g ${PG_GID} postgres; \
     else \
-        # Debian/Ubuntu-based syntax (if using a non-alpine base image)
-        groupmod -g ${PG_GID} postgres && \
-        usermod -u ${PG_UID} -g ${PG_GID} postgres; \
+    # Debian/Ubuntu-based syntax (if using a non-alpine base image)
+    groupmod -g ${PG_GID} postgres && \
+    usermod -u ${PG_UID} -g ${PG_GID} postgres; \
     fi && \
     # Fix existing file permissions inside the image
     chown -R postgres:postgres /var/lib/postgresql /var/run/postgresql
