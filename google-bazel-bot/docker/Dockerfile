@@ -4,6 +4,7 @@ FROM docker.io/ubuntu:26.04 AS bazel-base
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update; \
+    apt-get install -y locales; \
     apt-get install -y --no-install-recommends \
         gosu tini \
         locales openssh-client gnupg ca-certificates apt-transport-https \
