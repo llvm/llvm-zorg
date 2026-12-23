@@ -32,6 +32,10 @@ services:
       - llvm-zorg-autoupdate:/buildbot/llvm-zorg-autoupdate
       - ./local.staged.cfg:/buildbot/local.cfg:ro
       - ./worker-passwords.staged.cfg:/buildbot/worker-passwords.cfg:ro
+    ulimits:
+      nofile:
+        soft: 1024
+        hard: 524288
     logging:
       driver: "local"
       options:
@@ -43,6 +47,8 @@ services:
     container_name: postgresql-staged
     hostname: postgresql-staged
     restart: unless-stopped
+    shm_size: 1gb
+    stop_grace_period: 60s
     user: ${PG_UID:-999}:${PG_GID:-999}
     # Environment vars:
     #   POSTGRES_PASSWORD=secret_db_pass
@@ -71,6 +77,9 @@ services:
     #   PMM_AGENT_SETUP_FORCE=1
     env_file:
       - .env.pmm-client.staged
+    volumes:
+      - ./pmm-prerun.sh:/opt/percona/pmm-prerun.sh
+      - pmm-client-config:/usr/local/percona/pmm/config
     depends_on:
       - db
     # The client hooks directly into the database engine network
@@ -88,3 +97,6 @@ volumes:
   llvm-zorg-autoupdate:
     labels:
       com.volume.description: "LLVM Zorg Autoupdater Volume"
+  pmm-client-config:
+    labels:
+      com.volume.description: "PMM Client Configuration Storage"

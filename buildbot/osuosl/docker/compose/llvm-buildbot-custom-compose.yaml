@@ -19,7 +19,7 @@
 #   POSTGRES_USER=buildbot
 #   POSTGRES_DB=buildbot
 # in master.cfg, this variable is str.format()ed with the environment variables
-#   BUILDBOT_DB_URL=postgresql+psycopg2://{POSTGRES_USER}:{POSTGRES_PASSWORD}@db/{POSTGRES_DB}
+#   BUILDBOT_DB_URL=postgresql+psycopg://{POSTGRES_USER}:{POSTGRES_PASSWORD}@db/{POSTGRES_DB}
 #
 #   WORKERNAME=
 #   WORKERPASS=
@@ -40,13 +40,17 @@ services:
       - 9990
       - 9100
     environment:
-      BUILDBOT_DB_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db/${POSTGRES_DB}
+      BUILDBOT_DB_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db/${POSTGRES_DB}
     volumes:
       - llvm-zorg:/buildbot/llvm-zorg
       - llvm-zorg-autoupdate:/buildbot/llvm-zorg-autoupdate
       # Direct mapping of local configuration files into the container.
       - ./local.develop.cfg:/buildbot/local.cfg:ro
       - ./worker-passwords.develop.cfg:/buildbot/worker-passwords.cfg:ro
+    ulimits:
+      nofile:
+        soft: 1024
+        hard: 524288
     logging:
       driver: "local"
       options:
