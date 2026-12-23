@@ -45,12 +45,27 @@ if not options.has_section('Database') or not options.has_option('Database', 'db
 global db
 
 def tryparse(val):
+    if val.lower() in {'true', 'on', 'yes', 'y'}:
+        return True
+    if val.lower() in {'false', 'off', 'no', 'n'}:
+        return False
     try:
         return int(val)
     except ValueError:
-        return val
+        pass
+    try:
+        return float(val)
+    except ValueError:
+        pass
+    return val
 # Convert the database options to a dictionary for easier access later.
-db = { key: tryparse(val) for key, val in options['Database'].items() if key not in options.defaults() }
+db = {
+    'db_url': options.get('Database', 'db_url'),
+    'engine_kwargs': {
+        key: tryparse(val) for key, val in options['Database'].items()
+            if key not in options.defaults() and key != 'db_url'
+    }
+}
 
 import config.auth
 import config.builders
