@@ -8,7 +8,7 @@ options = ConfigParser(
             empty_lines_in_values=False,
             allow_no_value=True,
           )
-          
+
 for f in ['local.cfg', 'worker-passwords.cfg']:
     print(f"Loading options '{f}' ...")
     options.read(os.path.join(os.path.dirname(__file__), f))
@@ -36,6 +36,21 @@ if test_mode:
     options.set('Master Options', 'no_authorization', "True")
     options.set('Master Options', 'allow_ignore_offline_workers_timeout', "False")
     options.set('Master Options', 'allow_develop_workers', "False")
+
+# Prepare the database options separately for later use.
+if not options.has_section('Database') or not options.has_option('Database', 'db_url'):
+    options.add_section('Database')
+    options.set('Database', 'db_url', "sqlite:///state.sqlite")
+
+global db
+
+def tryparse(val):
+    try:
+        return int(val)
+    except ValueError:
+        return val
+# Convert the database options to a dictionary for easier access later.
+db = { key: tryparse(val) for key, val in options['Database'].items() if key not in options.defaults() }
 
 import config.auth
 import config.builders
