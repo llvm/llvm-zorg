@@ -66,6 +66,10 @@ db = {
             if key not in options.defaults() and key != 'db_url'
     }
 }
+# Remove the 'engine_kwargs' key if it is empty.
+# (for compatibility with older Buildbot versions)
+if not db['engine_kwargs']:
+    del db['engine_kwargs']
 
 import config.auth
 import config.builders
