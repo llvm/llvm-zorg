@@ -58,7 +58,8 @@ def getScriptedBuildFactory(
     command += [util.Interpolate(arg) for arg in scriptargs]
 
     merged_env = {
-        "TERM": "dumb"  # Be cautious and disable color output from all tools.
+        "TERM": "dumb",  # Be cautious and disable color output from all tools.
+        "BUILDBOT_JOBS": util.Interpolate("%(prop:jobs:-)s"),  # Pass the worker's 'jobs' property to the script.
     }
     for k, v in env or {}:
         # Overwrite pre-set items with the given ones, so user can set anything.
