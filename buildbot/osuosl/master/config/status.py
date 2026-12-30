@@ -274,10 +274,6 @@ def getMailNotifiers():
                         "mlir-s390x-linux",
                         "openmp-s390x-linux"]),
                     utils.LLVMDefaultBuildStatusGenerator(
-                        recipients = ["sunil_srivastava@playstation.sony.com",
-                                    "warren_ristow@playstation.sony.com"],
-                        builders = ["clang-x86_64-linux-abi-test"]),
-                    utils.LLVMDefaultBuildStatusGenerator(
                         recipients = ["gkistanova@gmail.com"],
                         builders = [
                             "lld-x86_64-win",
@@ -375,6 +371,7 @@ def getMailNotifiers():
                             "llvm-clang-x86_64-darwin",
                             "llvm-clang-aarch64-darwin",
                             "llvm-clang-aarch64-darwin-release",
+                            "llvm-clang-x86_64-ubuntu26-flmd",
                             "llvm-x86_64-debugify-coverage"]),
                     utils.LLVMDefaultBuildStatusGenerator(
                         recipients=["tom.weaver@sony.com"],
@@ -460,7 +457,8 @@ def getMailNotifiers():
                     utils.LLVMDefaultBuildStatusGenerator(
                         recipients = ["stephen.tozer@sony.com"],
                         builders = [
-                            "llvm-x86_64-debugify-coverage"]),
+                            "llvm-x86_64-debugify-coverage",
+                            "llvm-clang-x86_64-ubuntu26-flmd"]),
                     utils.LLVMDefaultBuildStatusGenerator(
                         recipients = ["profcheck-buildbot@google.com"],
                         builders = [
@@ -521,6 +519,31 @@ def getMailNotifiers():
                         workers=[
                             "profcheck-b1",
                             "profcheck-b2",
+                        ],
+                        message_formatter=MessageFormatterMissingWorker(),
+                    )
+                ],
+            ),
+            utils.LLVMMailNotifier(
+                config = config.options['smtp'],
+                sendToInterestedUsers=False,
+                extraRecipients=["douglas.yung@sony.com",
+                                 "douglasyung.llvm@gmail.com"],
+                generators=[
+                    reporters.WorkerMissingGenerator(
+                        workers=[
+                            "sie-linux-worker",
+                            "sie-linux-worker2",
+                            "sie-linux-worker3",
+                            "sie-linux-worker5",
+                            "sie-linux-worker6",
+                            "sie-win-worker",
+                            "doug-worker-1a",
+                            "doug-worker-1b",
+                            "doug-worker-3",
+                            "doug-worker-4",
+                            "doug-worker-5",
+                            "doug-worker-7",
                         ],
                         message_formatter=MessageFormatterMissingWorker(),
                     )
