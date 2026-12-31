@@ -105,5 +105,12 @@ COPY bazel-bot/requirements.lock.txt .
 RUN .venv/bin/python3 -m pip install --require-hashes -r ./requirements.lock.txt
 COPY bazel-bot/* .
 
+# Configure an unprivileged user for LLVM tests to more closely mirror buildkite.
+RUN useradd -d /var/lib/buildkite-agent -r -s /bin/bash bazel-bot
+RUN chown bazel-bot:bazel-bot \
+  /var/lib/buildkite-agent \
+  /var/lib/buildkite-agent/bazel-fixer-bot
+USER bazel-bot
+
 ENTRYPOINT [".venv/bin/python3"]
 CMD ["./bazelbot_server_main.py", "--llvm_git_repo=/var/lib/buildkite-agent/llvm-project-bazelbot/", "--create_prs"]
